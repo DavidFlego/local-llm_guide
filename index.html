@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Off-Grid Atlas — A Local LLM Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe9dc;
+  --paper-2:#f6f2e8;
+  --paper-3:#e6dfce;
+  --spruce:#1f3a2e;
+  --spruce-2:#2c4d3e;
+  --spruce-deep:#14271f;
+  --ink:#1c2420;
+  --muted:#5c665f;
+  --orange:#e2592b;
+  --orange-soft:#f6d9c9;
+  --lake:#3d6e8c;
+  --lake-soft:#d5e3ea;
+  --moss:#7c9a6a;
+  --line:#c9bfa9;
+  --serif:'Gloock', Georgia, serif;
+  --sans:'Figtree', system-ui, sans-serif;
+  --mono:'DM Mono', ui-monospace, monospace;
+  --contour-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420' viewBox='0 0 640 420'%3E%3Cg fill='none' stroke='%231f3a2e' stroke-opacity='0.07' stroke-width='1.2'%3E%3Cpath d='M120 200c0-60 70-110 150-100s140 50 130 110-90 100-170 90-110-40-110-100z'/%3E%3Cpath d='M150 200c0-40 50-75 115-70s105 35 98 78-65 70-125 64-88-30-88-72z'/%3E%3Cpath d='M185 198c0-22 32-44 78-40s70 22 65 48-42 44-85 40-58-20-58-48z'/%3E%3Cpath d='M220 196c0-10 18-20 42-18s38 10 35 24-22 22-44 20-33-12-33-26z'/%3E%3Cpath d='M-20 360c80-40 160-20 240 10s180 40 260-10 120-60 180-40'/%3E%3Cpath d='M-20 388c80-40 160-20 240 10s180 40 260-10 120-60 180-40'/%3E%3Cpath d='M440 40c40-30 110-20 140 20s10 90-40 100-110-10-120-50 0-50 20-70z'/%3E%3Cpath d='M465 60c25-18 70-12 88 14s6 56-26 62-68-6-74-32 0-30 12-44z'/%3E%3Cpath d='M490 80c12-8 32-6 40 6s2 26-12 28-30-2-33-14 0-14 5-20z'/%3E%3C/g%3E%3C/svg%3E");
+  --contour-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420' viewBox='0 0 640 420'%3E%3Cg fill='none' stroke='%23efe9dc' stroke-opacity='0.10' stroke-width='1.2'%3E%3Cpath d='M120 200c0-60 70-110 150-100s140 50 130 110-90 100-170 90-110-40-110-100z'/%3E%3Cpath d='M150 200c0-40 50-75 115-70s105 35 98 78-65 70-125 64-88-30-88-72z'/%3E%3Cpath d='M185 198c0-22 32-44 78-40s70 22 65 48-42 44-85 40-58-20-58-48z'/%3E%3Cpath d='M220 196c0-10 18-20 42-18s38 10 35 24-22 22-44 20-33-12-33-26z'/%3E%3Cpath d='M-20 360c80-40 160-20 240 10s180 40 260-10 120-60 180-40'/%3E%3Cpath d='M-20 388c80-40 160-20 240 10s180 40 260-10 120-60 180-40'/%3E%3Cpath d='M440 40c40-30 110-20 140 20s10 90-40 100-110-10-120-50 0-50 20-70z'/%3E%3Cpath d='M465 60c25-18 70-12 88 14s6 56-26 62-68-6-74-32 0-30 12-44z'/%3E%3Cpath d='M490 80c12-8 32-6 40 6s2 26-12 28-30-2-33-14 0-14 5-20z'/%3E%3C/g%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(rgba(31,58,46,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31,58,46,.045) 1px, transparent 1px),
+    var(--contour-light);
+  background-size:96px 96px, 96px 96px, 640px 420px;
+  font-size:17px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--orange);color:#fff}
+
+/* ---------- MASTHEAD ---------- */
+.masthead{
+  background:var(--spruce) var(--contour-dark);
+  background-size:640px 420px;
+  color:var(--paper);
+  position:relative;
+  overflow:hidden;
+  border-bottom:6px solid var(--orange);
+}
+.masthead::after{
+  content:"";position:absolute;inset:auto 0 0 0;height:1px;
+  background:repeating-linear-gradient(90deg,var(--paper) 0 10px,transparent 10px 18px);
+  opacity:.35;bottom:18px;
+}
+.mast-inner{max-width:1180px;margin:0 auto;padding:46px 32px 64px;position:relative;z-index:1}
+.mast-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:38px}
+.badge{display:flex;align-items:center;gap:14px}
+.badge-tile{
+  width:50px;height:50px;border:2px solid var(--orange);display:grid;place-items:center;
+  font-family:var(--mono);font-size:15px;color:var(--orange);background:rgba(0,0,0,.18);position:relative;
+}
+.badge-tile::before,.badge-tile::after{content:"";position:absolute;background:var(--orange)}
+.badge-tile::before{width:2px;height:8px;top:-9px;left:50%;transform:translateX(-50%)}
+.badge-tile::after{width:8px;height:2px;left:-9px;top:50%;transform:translateY(-50%)}
+.badge-text{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;line-height:1.5;color:#c8d3cb}
+.badge-text strong{display:block;font-family:var(--serif);font-weight:400;text-transform:none;letter-spacing:0;font-size:20px;color:var(--paper)}
+.coords{font-family:var(--mono);font-size:12px;color:#a9bcb0;text-align:right;line-height:1.7;letter-spacing:.04em}
+.coords b{color:var(--orange);font-weight:500}
+.masthead h1{
+  font-family:var(--serif);font-weight:400;
+  font-size:clamp(44px,7vw,92px);line-height:.98;letter-spacing:-.01em;max-width:900px;
+}
+.masthead h1 em{font-style:normal;color:var(--orange)}
+.mast-sub{max-width:660px;margin-top:22px;font-size:19px;color:#d9e1db;line-height:1.6}
+.mast-meta{display:flex;gap:0;flex-wrap:wrap;margin-top:34px;border:1px solid rgba(239,233,220,.25)}
+.mast-meta span{flex:1;min-width:190px;padding:12px 18px;border-right:1px solid rgba(239,233,220,.25);font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#a9bcb0}
+.mast-meta span:last-child{border-right:none}
+.mast-meta b{display:block;font-family:var(--sans);font-size:15px;letter-spacing:0;text-transform:none;color:var(--paper);font-weight:600;margin-top:3px}
+
+/* ---------- NAV ---------- */
+nav.topnav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(239,233,220,.96);
+  backdrop-filter:blur(6px);
+  border-bottom:2px solid var(--spruce);
+}
+.nav-inner{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-btn{
+  flex:0 0 auto;background:none;border:none;cursor:pointer;
+  padding:14px 16px 12px;font-family:var(--sans);font-size:14.5px;font-weight:600;color:var(--spruce);
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;position:relative;
+  border-right:1px dashed var(--line);
+}
+.nav-btn .sec{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);font-weight:400}
+.nav-btn:hover{background:var(--paper-2)}
+.nav-btn.active{background:var(--spruce);color:var(--paper)}
+.nav-btn.active .sec{color:var(--orange)}
+.nav-btn.active::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--orange)}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1180px;margin:0 auto;padding:48px 32px 80px}
+.tab-panel{display:none;animation:fade .35s ease}
+.tab-panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:end;margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.sec-num{font-family:var(--serif);font-size:96px;line-height:.8;color:var(--orange)}
+.sec-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lake);margin-bottom:6px}
+.sec-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.4vw,52px);line-height:1.02;color:var(--spruce)}
+.lede{font-size:19.5px;max-width:800px;color:#2b3530;margin-bottom:30px}
+
+h3{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;color:var(--spruce);margin:38px 0 14px}
+h4{font-family:var(--sans);font-weight:700;font-size:17.5px;color:var(--spruce);margin:22px 0 8px}
+p{margin-bottom:14px;max-width:820px}
+ul.plain,ol.plain{margin:6px 0 18px 22px;max-width:800px}
+ul.plain li,ol.plain li{margin-bottom:7px}
+ul.plain li::marker{color:var(--orange)}
+strong{font-weight:700;color:var(--spruce-deep)}
+code.i{font-family:var(--mono);font-size:.86em;background:var(--paper-3);padding:1px 6px;border-radius:3px;color:var(--spruce-deep);border:1px solid #d8cfba}
+.jargon{border-bottom:1.5px dotted var(--lake);cursor:help}
+a{color:var(--lake)}
+
+/* ---------- SUB TABS ---------- */
+.sub-nav{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 26px}
+.sub-btn{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;cursor:pointer;
+  padding:8px 14px;background:transparent;color:var(--spruce);
+  border:1.5px dashed var(--spruce-2);border-radius:2px;transition:.15s;
+}
+.sub-btn:hover{background:var(--paper-2)}
+.sub-btn.active{background:var(--lake);border:1.5px solid var(--lake);color:#fff}
+.sub-btn .n{color:var(--orange);margin-right:6px}
+.sub-btn.active .n{color:#ffd9c7}
+.sub-panel{display:none}
+.sub-panel.active{display:block;animation:fade .3s ease}
+
+/* ---------- LEGEND CARDS ---------- */
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin:18px 0 24px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:18px 0 24px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0 24px}
+.card{
+  background:var(--paper-2);border:1.5px solid var(--spruce);padding:24px 22px 20px;position:relative;
+}
+.card::before,.card::after{content:"";position:absolute;width:10px;height:10px;border-color:var(--orange);border-style:solid}
+.card::before{top:-6px;left:-6px;border-width:2px 0 0 2px}
+.card::after{bottom:-6px;right:-6px;border-width:0 2px 2px 0}
+.fig{position:absolute;top:-11px;left:16px;background:var(--paper);padding:1px 8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--lake);text-transform:uppercase;border:1px solid var(--line)}
+.card h4{margin-top:4px;font-size:18px}
+.card p{font-size:15.5px;margin-bottom:8px}
+.card ul.plain{font-size:15.5px;margin-bottom:6px}
+.card.dark{background:var(--spruce);color:var(--paper);border-color:var(--spruce-deep)}
+.card.dark h4,.card.dark strong{color:var(--paper)}
+.card.dark .fig{background:var(--spruce-deep);color:var(--orange);border-color:var(--spruce-2)}
+.card.dark p{color:#d9e1db}
+.marker{
+  display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  border:2px solid var(--spruce);font-family:var(--mono);font-size:13px;color:var(--spruce);background:var(--paper);margin-bottom:10px
+}
+.marker.o{border-color:var(--orange);color:var(--orange)}
+.marker.l{border-color:var(--lake);color:var(--lake)}
+
+/* ---------- CALLOUTS ---------- */
+.callout{margin:22px 0;padding:18px 22px 16px 22px;border-left:5px solid var(--spruce);background:var(--paper-2);max-width:880px;position:relative}
+.callout-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.callout-label::before{content:"";width:9px;height:9px;border:2px solid currentColor;transform:rotate(45deg)}
+.callout p{margin-bottom:6px;font-size:16px}
+.callout p:last-child{margin-bottom:0}
+.callout.analogy{border-color:var(--lake);background:var(--lake-soft)}
+.callout.analogy .callout-label{color:var(--lake)}
+.callout.warn{border-color:var(--orange);background:var(--orange-soft)}
+.callout.warn .callout-label{color:#b23d14}
+.callout.tip{border-color:var(--moss);background:#e3e8d6}
+.callout.tip .callout-label{color:#4f6b3f}
+.callout.why{border-color:var(--spruce);background:#e1e4d8}
+.callout.why .callout-label{color:var(--spruce)}
+
+/* ---------- TABLES ---------- */
+.tbl-wrap{overflow-x:auto;margin:16px 0 26px;border:1.5px solid var(--spruce);background:var(--paper-2)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{background:var(--spruce);color:var(--paper);text-align:left;font-family:var(--mono);font-weight:400;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;padding:11px 14px;white-space:nowrap}
+td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:rgba(201,191,169,.16)}
+td:first-child{font-weight:600;color:var(--spruce-deep)}
+.yes{color:#3f6b33;font-weight:700}
+.no{color:#b23d14;font-weight:700}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 7px;border:1px solid currentColor;margin:1px 2px 1px 0;white-space:nowrap}
+.tag.o{color:#b23d14}.tag.l{color:var(--lake)}.tag.g{color:#4f6b3f}
+
+/* ---------- CODE ---------- */
+.code{margin:16px 0 24px;border:1.5px solid var(--spruce-deep);background:var(--spruce-deep);max-width:920px}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#0e1c16;font-family:var(--mono);font-size:11.5px;color:#9db3a6;letter-spacing:.06em;border-bottom:1px dashed #2f4a3d}
+.code-head .lang{color:var(--orange)}
+.copy-btn{background:none;border:1px solid #3c5a4b;color:#cfdad3;font-family:var(--mono);font-size:11px;padding:3px 9px;cursor:pointer}
+.copy-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13.6px;line-height:1.65;color:#e9e4d6}
+.c{color:#86a896;font-style:italic}
+.s{color:#f3a77f}
+.k{color:#8fc3df}
+.n{color:#f2d27a}
+.p{color:#7fd3a5}
+
+/* ---------- STATS / GAUGES ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--spruce);margin:20px 0 28px;background:var(--paper-2)}
+.stat{padding:18px 18px 16px;border-right:1px dashed var(--line)}
+.stat:last-child{border-right:none}
+.stat .v{font-family:var(--serif);font-size:38px;line-height:1;color:var(--orange)}
+.stat .l{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.stat p{font-size:14px;margin:6px 0 0}
+
+.gauge{margin:10px 0 4px}
+.gauge-row{display:grid;grid-template-columns:170px 1fr 70px;gap:12px;align-items:center;margin-bottom:9px;font-size:14.5px}
+.gauge-row .nm{font-weight:600;color:var(--spruce-deep)}
+.bar{height:16px;background:var(--paper-3);border:1px solid var(--line);position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--spruce)}
+.bar i.o{background:var(--orange)}.bar i.l{background:var(--lake)}
+.gauge-row .gb{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+
+/* ---------- FLOW (map route) ---------- */
+.route{display:flex;flex-wrap:wrap;align-items:stretch;margin:22px 0 28px;gap:0}
+.stop{flex:1;min-width:150px;padding:16px 14px;border:1.5px solid var(--spruce);background:var(--paper-2);position:relative}
+.stop + .stop{border-left:none}
+.stop .marker{width:28px;height:28px;font-size:12px;margin-bottom:6px}
+.stop h5{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--spruce);margin-bottom:4px}
+.stop p{font-size:13.5px;margin:0;color:#3a4540}
+.stop:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:14px;height:14px;background:var(--orange);transform:translateY(-50%) rotate(45deg);z-index:2;border:2px solid var(--paper)}
+
+/* ---------- CALCULATOR ---------- */
+.calc{border:1.5px solid var(--spruce);background:var(--paper-2);padding:26px;margin:22px 0 30px;position:relative}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 20px}
+.calc label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.calc input,.calc select{width:100%;padding:9px 10px;font-family:var(--sans);font-size:15px;border:1.5px solid var(--spruce-2);background:#fffdf7;color:var(--ink);border-radius:0}
+.calc input:focus,.calc select:focus{outline:2px solid var(--orange);outline-offset:1px}
+.calc-out{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:22px;border:1.5px solid var(--spruce)}
+.calc-out > div{padding:14px 16px;border-right:1px dashed var(--line);background:var(--paper)}
+.calc-out > div:last-child{border-right:none}
+.calc-out .v{font-family:var(--serif);font-size:30px;color:var(--spruce);line-height:1.1}
+.calc-out .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.verdict{margin-top:14px;padding:12px 16px;font-weight:600;border-left:5px solid var(--spruce);background:#e1e4d8}
+.verdict.bad{border-color:var(--orange);background:var(--orange-soft)}
+.verdict.ok{border-color:var(--moss);background:#e3e8d6}
+.calc-note{font-size:13.5px;color:var(--muted);margin-top:10px}
+
+/* ---------- A–Z ACCORDION (trail) ---------- */
+.trail{position:relative;margin:26px 0 10px;padding-left:0}
+.trail::before{content:"";position:absolute;left:23px;top:20px;bottom:20px;border-left:2px dashed var(--orange)}
+.az-item{position:relative;margin-bottom:14px;padding-left:64px}
+.az-head{
+  cursor:pointer;display:flex;align-items:center;gap:16px;
+  background:var(--paper-2);border:1.5px solid var(--spruce);padding:14px 18px;transition:.15s;
+}
+.az-head:hover{background:#fffdf7}
+.az-letter{
+  position:absolute;left:0;top:6px;width:48px;height:48px;border-radius:50%;
+  background:var(--paper);border:2.5px solid var(--spruce);display:grid;place-items:center;
+  font-family:var(--serif);font-size:22px;color:var(--spruce);z-index:1;transition:.15s;
+}
+.az-item.open .az-letter{background:var(--orange);border-color:var(--orange);color:#fff}
+.az-title{flex:1;font-weight:700;color:var(--spruce);font-size:17px}
+.az-title small{display:block;font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lake);margin-bottom:2px}
+.az-toggle{font-family:var(--mono);font-size:20px;color:var(--orange);transition:transform .2s}
+.az-item.open .az-toggle{transform:rotate(45deg)}
+.az-body{display:none;border:1.5px solid var(--spruce);border-top:none;background:#fbf8f1;padding:20px 22px 14px}
+.az-item.open .az-body{display:block;animation:fade .25s}
+.az-body p{font-size:16px}
+
+/* ---------- FOOTER ---------- */
+footer{background:var(--spruce-deep);color:#9db3a6;font-family:var(--mono);font-size:12px;line-height:1.8;padding:30px 32px;text-align:center;letter-spacing:.03em}
+footer b{color:var(--orange);font-weight:500}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:900px){
+  .grid3,.grid4{grid-template-columns:1fr 1fr}
+  .stats,.calc-out{grid-template-columns:1fr 1fr}
+  .calc-grid{grid-template-columns:1fr 1fr}
+  .stop{min-width:45%}
+  .stop + .stop{border-left:1.5px solid var(--spruce)}
+  .stop:not(:last-child)::after{display:none}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  main{padding:30px 18px 60px}
+  .mast-inner{padding:32px 20px 54px}
+  .grid2,.grid3,.grid4,.stats,.calc-out,.calc-grid{grid-template-columns:1fr}
+  .sec-head{grid-template-columns:1fr;gap:8px}
+  .sec-num{font-size:64px}
+  .gauge-row{grid-template-columns:110px 1fr 56px}
+  .coords{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-top">
+      <div class="badge">
+        <div class="badge-tile">27</div>
+        <div class="badge-text">AI Learning Series · Guide 27<strong>The Off-Grid Atlas</strong>A Local LLM Field Guide</div>
+      </div>
+      <div class="coords">GRID REF <b>LOCAL / 127.0.0.1</b><br>SURVEYED · DEC 2026<br>SCALE · 1 MODEL : 1 MACHINE</div>
+    </div>
+    <h1>Run AI on <em>your own</em> machine.</h1>
+    <p class="mast-sub">No cloud. No account. No data leaving the building. This guide shows you how local AI models work, what hardware you need, and how to build something useful with one.</p>
+    <div class="mast-meta">
+      <span>Main tools<b>Ollama · LM Studio · llama.cpp</b></span>
+      <span>Models covered<b>Gemma 4 · Qwen3.8 · gpt-oss</b></span>
+      <span>Worked example<b>Project Lantern</b></span>
+      <span>Last checked<b>December 2026</b></span>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="switchTab('overview',this)"><span class="sec">SEC. 01</span>Overview</button>
+    <button class="nav-btn" onclick="switchTab('how',this)"><span class="sec">SEC. 02</span>How It Works</button>
+    <button class="nav-btn" onclick="switchTab('hardware',this)"><span class="sec">SEC. 03</span>Hardware</button>
+    <button class="nav-btn" onclick="switchTab('tools',this)"><span class="sec">SEC. 04</span>Tools</button>
+    <button class="nav-btn" onclick="switchTab('models',this)"><span class="sec">SEC. 05</span>Models</button>
+    <button class="nav-btn" onclick="switchTab('build',this)"><span class="sec">SEC. 06</span>Build With It</button>
+    <button class="nav-btn" onclick="switchTab('az',this)"><span class="sec">SEC. 07</span>A–Z: Project Lantern</button>
+    <button class="nav-btn" onclick="switchTab('notes',this)"><span class="sec">SEC. 08</span>Field Notes</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================= SEC 01 OVERVIEW ================= -->
+<section class="tab-panel active" id="tab-overview">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <div><div class="sec-kicker">Orientation · Read this first</div><h2>What is a local LLM?</h2></div>
+  </div>
+  <p class="lede">An <strong>LLM</strong> (large language model) is the brain behind tools like ChatGPT and Claude. A <strong>local</strong> LLM is one that runs on your own computer. Your questions never leave your machine.</p>
+
+  <div class="sub-nav">
+    <button class="sub-btn active" onclick="switchSub('overview','what',this)"><span class="n">1.1</span>The big idea</button>
+    <button class="sub-btn" onclick="switchSub('overview','why',this)"><span class="n">1.2</span>Why go local</button>
+    <button class="sub-btn" onclick="switchSub('overview','vs',this)"><span class="n">1.3</span>Local vs cloud</button>
+  </div>
+
+  <div class="sub-panel active" id="overview-sub-what">
+    <div class="callout analogy">
+      <div class="callout-label">On the map · Analogy</div>
+      <p>Think of cloud AI as eating at a restaurant. You order, a big kitchen cooks it, and someone brings it out. It's great food, but the kitchen sees your order.</p>
+      <p>Local AI is cooking at home. Your kitchen is smaller. The menu is shorter. But nobody else sees what you make, and it's open at 3am with no wifi.</p>
+    </div>
+
+    <h3>Three parts, every time</h3>
+    <p>Every local AI setup has the same three parts. Once you see them, the whole topic gets simpler.</p>
+    <div class="grid3">
+      <div class="card"><span class="fig">Part A</span><div class="marker o">A</div><h4>The model file</h4><p>A big file full of numbers. It's what the AI "learned". Sizes run from about 2 GB to hundreds of GB.</p><p>You download it once, like a game.</p></div>
+      <div class="card"><span class="fig">Part B</span><div class="marker l">B</div><h4>The runner</h4><p>A program that loads the file and turns your text into answers. Ollama and LM Studio are runners.</p><p>Think of it as the media player for the model file.</p></div>
+      <div class="card"><span class="fig">Part C</span><div class="marker">C</div><h4>Your hardware</h4><p>The memory and chip that do the work. Memory decides <strong>which</strong> models fit. Memory speed decides <strong>how fast</strong> they answer.</p></div>
+    </div>
+
+    <h3>What "open weights" means</h3>
+    <p>You can only run a model at home if its maker publishes the file. The numbers inside are called <span class="jargon" title="The learned numbers inside a model">weights</span>. So these are called <strong>open-weight models</strong>.</p>
+    <p>Google (Gemma), Alibaba (Qwen), OpenAI (gpt-oss), Mistral, DeepSeek and others publish open weights. Claude, GPT-5.5 and Gemini do not. You can't download those.</p>
+    <div class="callout why">
+      <div class="callout-label">Why it matters</div>
+      <p>People often say "open source" for these models. That's usually not quite right. Most makers share the weights but not the training data. So "open weight" is the honest term. We cover licences in Section 05.</p>
+    </div>
+
+    <h3>What you can actually do with one</h3>
+    <div class="grid2">
+      <div class="card"><span class="fig">Good fit</span><h4>Things local AI does well</h4><ul class="plain"><li>Summarise private documents</li><li>Draft and rewrite text</li><li>Answer questions about your own files</li><li>Sort, tag and extract data from text</li><li>Help with code, offline</li><li>Run AI inside your own scripts, for free per use</li></ul></div>
+      <div class="card"><span class="fig">Weak spot</span><h4>Where it still falls short</h4><ul class="plain"><li>Hard reasoning across many steps</li><li>Very long documents (needs lots of memory)</li><li>Latest facts (no web by default)</li><li>Big agent jobs that run for an hour</li><li>Speed on cheap laptops</li></ul></div>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="overview-sub-why">
+    <h3>Five reasons people go local</h3>
+    <div class="route">
+      <div class="stop"><div class="marker o">1</div><h5>Privacy</h5><p>Text never leaves your machine. Good for client files, NDAs, health or legal notes.</p></div>
+      <div class="stop"><div class="marker o">2</div><h5>Offline</h5><p>Works on a boat, a plane, or a site with no signal.</p></div>
+      <div class="stop"><div class="marker o">3</div><h5>No per-use bill</h5><p>Once you own the hardware, each extra question is free.</p></div>
+      <div class="stop"><div class="marker o">4</div><h5>Control</h5><p>The model never changes unless you change it. No surprise updates.</p></div>
+      <div class="stop"><div class="marker o">5</div><h5>Learning</h5><p>You see how AI really works, under the hood.</p></div>
+    </div>
+
+    <h4>1. Privacy is the big one</h4>
+    <p>With a cloud AI, your text goes to someone else's server. Most providers have good rules about this. But some companies simply aren't allowed to send certain files out. A local model removes the question.</p>
+    <h4>2. Offline means reliable</h4>
+    <p>A local model doesn't care if the wifi drops. It also doesn't care if a provider has an outage.</p>
+    <h4>3. Cost changes shape</h4>
+    <p>Cloud AI charges per <span class="jargon" title="A chunk of text, roughly 3/4 of a word">token</span>. A token is a small chunk of text, about three-quarters of a word. Local AI flips this. You pay up front for hardware, then each use is nearly free. That helps when you run thousands of small jobs.</p>
+    <h4>4. Control means stability</h4>
+    <p>Cloud models get updated or retired. A prompt that worked in March may act differently in June. A local model file stays exactly the same until you swap it.</p>
+
+    <div class="callout warn">
+      <div class="callout-label">Honest check</div>
+      <p>Local AI is not "free ChatGPT". The models you can run on a normal computer are smaller than the best cloud models. They make more mistakes. Going local is a trade, not an upgrade.</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="overview-sub-vs">
+    <h3>Local vs cloud, side by side</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Question</th><th>Local model</th><th>Cloud model (Claude, ChatGPT…)</th></tr>
+      <tr><td>Where does my text go?</td><td>Stays on your machine</td><td>Sent to the provider's servers</td></tr>
+      <tr><td>Quality</td><td>Good to very good for everyday tasks</td><td>Best available, especially for hard tasks</td></tr>
+      <tr><td>Speed</td><td>Depends on your hardware</td><td>Fast and steady</td></tr>
+      <tr><td>Cost</td><td>Hardware up front, then near-zero</td><td>Monthly plan or pay per token</td></tr>
+      <tr><td>Works offline?</td><td class="yes">Yes</td><td class="no">No</td></tr>
+      <tr><td>Setup effort</td><td>Low to medium</td><td>None</td></tr>
+      <tr><td>Web search, tools</td><td>Only if you add them</td><td>Built in</td></tr>
+      <tr><td>Who fixes problems?</td><td>You</td><td>The provider</td></tr>
+    </table></div>
+
+    <h3>How big is the quality gap?</h3>
+    <p>It's smaller than it used to be. But it depends which "open" model you mean.</p>
+    <p>The strongest open-weight models (like Kimi K3.1 Pro) are huge. They have trillions of parameters and need a rack of server GPUs. Even they trail the best closed models. On one public coding leaderboard in November 2026, the top open model scored about 141 points below the top closed model.</p>
+    <p>The models that fit on a laptop are much smaller again. They're very useful. But they are not frontier models.</p>
+
+    <div class="callout tip">
+      <div class="callout-label">Rule of thumb</div>
+      <p>Use local for <strong>private, repeated, well-defined</strong> jobs. Use cloud for <strong>hard, one-off, open-ended</strong> thinking. Many people use both.</p>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-label">Watch out · "Cloud" models inside local tools</div>
+      <p>Some local tools now also offer cloud models. In Ollama, these have a <code class="i">:cloud</code> tag. They run on Ollama's servers, not yours. If privacy is your reason for going local, avoid them. In Ollama you can switch them off with <code class="i">OLLAMA_NO_CLOUD=1</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEC 02 HOW IT WORKS ================= -->
+<section class="tab-panel" id="tab-how">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <div><div class="sec-kicker">The terrain · Concepts</div><h2>How it works under the hood</h2></div>
+  </div>
+  <p class="lede">Four ideas explain almost everything about local AI. Parameters, quantization, memory, and speed. Learn these and you can judge any model in seconds.</p>
+
+  <div class="sub-nav">
+    <button class="sub-btn active" onclick="switchSub('how','params',this)"><span class="n">2.1</span>Parameters</button>
+    <button class="sub-btn" onclick="switchSub('how','quant',this)"><span class="n">2.2</span>Quantization</button>
+    <button class="sub-btn" onclick="switchSub('how','memory',this)"><span class="n">2.3</span>Memory maths</button>
+    <button class="sub-btn" onclick="switchSub('how','speed',this)"><span class="n">2.4</span>Speed</button>
+    <button class="sub-btn" onclick="switchSub('how','calc',this)"><span class="n">2.5</span>Fit calculator</button>
+  </div>
+
+  <div class="sub-panel active" id="how-sub-params">
+    <h3>Parameters: the size of the brain</h3>
+    <p>A model is made of billions of numbers called <strong>parameters</strong>. The "27B" in "Qwen3.8-27B" means 27 billion parameters.</p>
+    <div class="callout analogy">
+      <div class="callout-label">On the map · Analogy</div>
+      <p>Parameters are like the detail on a map. A 2B model is a road atlas. It gets you between cities. A 27B model is a hiking map. It shows every trail. A 2 trillion-parameter model is a satellite survey. Much more detail, but far heavier to carry.</p>
+    </div>
+    <p>More parameters usually means smarter. It also means a bigger file and more memory. Newer small models often beat older big ones, so size isn't everything.</p>
+
+    <h3>Dense vs Mixture-of-Experts (MoE)</h3>
+    <p>There are two common designs. You'll see both in model names.</p>
+    <div class="grid2">
+      <div class="card"><span class="fig">Design 1</span><h4>Dense</h4><p>Every parameter works on every word. Simple and steady.</p><p><strong>Example:</strong> Qwen3.8-27B. All 27B are used every time.</p></div>
+      <div class="card"><span class="fig">Design 2</span><h4>Mixture-of-Experts (MoE)</h4><p>The model is split into many "experts". For each word, only a few experts switch on.</p><p><strong>Example:</strong> Gemma 4 26B A4B. 26B in total, but only about 4B are <em>active</em> per word. The "A4B" means "4B active".</p></div>
+    </div>
+    <div class="callout why">
+      <div class="callout-label">Why it matters</div>
+      <p>An MoE model still needs memory for <strong>all</strong> its parameters. But it runs at the speed of its <strong>active</strong> parameters. So MoE models feel fast for their size. That's why they're popular for home use.</p>
+    </div>
+
+    <h3>Context window: the model's short-term memory</h3>
+    <p>The <strong>context window</strong> is how much text the model can see at once. That includes your question, any documents, and its own answer. It's measured in tokens.</p>
+    <p>Many 2026 models support 128K to 256K tokens. That's a few hundred pages. But a bigger window needs more memory. Your runner may quietly use a much smaller window than the model supports. We'll fix that in Section 06.</p>
+  </div>
+
+  <div class="sub-panel" id="how-sub-quant">
+    <h3>Quantization: shrinking the model</h3>
+    <p>Each parameter is stored as a number. Originally, each number uses 16 bits. <strong>Quantization</strong> rounds those numbers so each one uses fewer bits. The file gets much smaller.</p>
+    <div class="callout analogy">
+      <div class="callout-label">On the map · Analogy</div>
+      <p>It's like saving a photo as a JPEG. A RAW photo is huge and perfect. A good JPEG is a quarter of the size and looks almost the same. Squeeze too hard, and you start to see blocky patches.</p>
+    </div>
+
+    <h4>Same model, four sizes</h4>
+    <p>Here's roughly how big a 27B model gets at different levels. Numbers are rounded.</p>
+    <div class="gauge">
+      <div class="gauge-row"><span class="nm">16-bit (original)</span><div class="bar"><i class="o" style="width:100%"></i></div><span class="gb">~54 GB</span></div>
+      <div class="gauge-row"><span class="nm">8-bit (Q8)</span><div class="bar"><i class="l" style="width:54%"></i></div><span class="gb">~29 GB</span></div>
+      <div class="gauge-row"><span class="nm">4-bit (Q4_K_M)</span><div class="bar"><i style="width:31%"></i></div><span class="gb">~17 GB</span></div>
+      <div class="gauge-row"><span class="nm">3-bit (IQ3)</span><div class="bar"><i style="width:22%"></i></div><span class="gb">~12 GB</span></div>
+    </div>
+    <p style="font-size:14px;color:var(--muted)">Based on published Qwen3.8-27B download sizes (16.6 GB at 4-bit, 29 GB at Q8, 12 GB at IQ3).</p>
+
+    <h3>Reading the labels</h3>
+    <p>Model downloads come with odd codes. Here's what they mean.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Label</th><th>Bits per number</th><th>Quality</th><th>When to use it</th></tr>
+      <tr><td>F16 / BF16</td><td>16</td><td>Original</td><td>Only if you have lots of spare memory</td></tr>
+      <tr><td>Q8_0</td><td>8</td><td>Almost identical</td><td>Plenty of memory, want max quality</td></tr>
+      <tr><td>Q6_K</td><td>~6</td><td>Very close</td><td>A good middle ground</td></tr>
+      <tr><td>Q4_K_M</td><td>~4–5</td><td>Small, usually fine loss</td><td><strong>The default sweet spot.</strong> Start here.</td></tr>
+      <tr><td>Q3 / IQ3</td><td>~3</td><td>Noticeable loss</td><td>To squeeze a bigger model into small memory</td></tr>
+      <tr><td>Q2 / IQ2</td><td>~2</td><td>Clear loss</td><td>Last resort for very big models</td></tr>
+    </table></div>
+    <p>The "K" and "I" parts are just different rounding methods. The "_M" means medium. You don't need to learn them all. Just remember: <strong>Q4_K_M is the usual starting point.</strong></p>
+
+    <h3>File formats: GGUF and MLX</h3>
+    <div class="grid2">
+      <div class="card"><span class="fig">Format</span><h4>GGUF</h4><p>The most common format for local models. It's made for <strong>llama.cpp</strong>, the engine inside Ollama, LM Studio and many others. Works on Mac, Windows and Linux.</p></div>
+      <div class="card"><span class="fig">Format</span><h4>MLX</h4><p>Apple's own format for Apple Silicon Macs. Often a bit faster on a Mac. Ollama has used MLX by default on Apple Silicon since September 2026.</p></div>
+    </div>
+    <div class="callout tip">
+      <div class="callout-label">Good news</div>
+      <p>If you use Ollama or LM Studio, they pick the format for you. You only need to care about this if you download files by hand.</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="how-sub-memory">
+    <h3>Will it fit? The memory maths</h3>
+    <p>This is the most useful skill in local AI. The whole model must fit in fast memory. If it doesn't, it either won't load or it crawls.</p>
+    <p>Memory gets used by three things:</p>
+    <div class="grid3">
+      <div class="card"><span class="fig">Cost 1</span><div class="marker o">W</div><h4>Weights</h4><p>The model file itself. The biggest part.</p><p><strong>Rule:</strong> billions of params × bits ÷ 8 = GB.</p></div>
+      <div class="card"><span class="fig">Cost 2</span><div class="marker l">K</div><h4>KV cache</h4><p>Memory for the context window. Grows with every token the model is holding.</p><p>Long documents = big cache.</p></div>
+      <div class="card"><span class="fig">Cost 3</span><div class="marker">R</div><h4>Runtime</h4><p>The runner program and working space. Usually about 1 GB.</p></div>
+    </div>
+
+    <h4>A quick worked example</h4>
+    <p>Say you want Qwen3.8-27B at 4-bit.</p>
+    <div class="code"><div class="code-head"><span>napkin-maths.txt</span><span class="lang">MATHS</span></div><pre><span class="c"># Weights</span>
+27 billion params × 4.5 bits ÷ 8   ≈ <span class="n">15–17 GB</span>   <span class="c"># Q4_K_M averages a bit over 4 bits</span>
+
+<span class="c"># KV cache (rough, for a model this size)</span>
+16,000 tokens of context            ≈ <span class="n">3–4 GB</span>
+
+<span class="c"># Runtime</span>
+Ollama + working space              ≈ <span class="n">1 GB</span>
+<span class="c">────────────────────────────────────────────</span>
+Total                               ≈ <span class="p">20–22 GB</span>  <span class="c"># fits a 24 GB GPU; tight on a 32 GB Mac</span></pre></div>
+
+    <div class="callout tip">
+      <div class="callout-label">Shortcut</div>
+      <p>At 4-bit, plan for about <strong>0.6–0.7 GB per billion parameters</strong> once you add cache and runtime. A 12B model needs roughly 8 GB. A 27B model needs roughly 18–20 GB.</p>
+    </div>
+
+    <h3>VRAM vs unified memory</h3>
+    <div class="grid2">
+      <div class="card"><span class="fig">PC with a graphics card</span><h4>VRAM</h4><p>A graphics card (GPU) has its own memory, called <strong>VRAM</strong>. It's very fast. But it's small: often 8–32 GB.</p><p>If the model is bigger than your VRAM, part of it spills into normal RAM. That part runs much slower.</p></div>
+      <div class="card"><span class="fig">Apple Silicon Mac, DGX Spark, Strix Halo</span><h4>Unified memory</h4><p>The CPU and GPU share one big pool. A 64 GB Mac can give most of that to the model.</p><p>It's slower than top VRAM, but there's much more of it.</p></div>
+    </div>
+    <div class="callout warn">
+      <div class="callout-label">Mac detail</div>
+      <p>A Mac doesn't give <em>all</em> its memory to the GPU. By default, expect roughly two-thirds to three-quarters to be usable. On a 32 GB Mac, plan for about 21–24 GB for the model.</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="how-sub-speed">
+    <h3>Speed: why memory bandwidth wins</h3>
+    <p>Speed is measured in <strong>tokens per second</strong> (tok/s). About 10 tok/s feels like a fast typist. About 30+ tok/s feels instant.</p>
+    <p>Here's the surprise. Speed depends mostly on <strong>memory bandwidth</strong>, not raw chip power. Bandwidth is how fast the chip can read from memory, in GB per second.</p>
+    <div class="callout analogy">
+      <div class="callout-label">On the map · Analogy</div>
+      <p>To write each word, the model has to read through its whole file once. Picture a librarian who must walk the entire library for every single word. A faster walker (higher bandwidth) writes faster. A smaller library (smaller model) also helps.</p>
+    </div>
+
+    <h4>The speed formula</h4>
+    <div class="code"><div class="code-head"><span>speed-ceiling.txt</span><span class="lang">MATHS</span></div><pre><span class="c"># Best-case speed for a dense model</span>
+max tok/s  ≈  memory bandwidth (GB/s)  ÷  model size (GB)
+
+<span class="c"># Example: 17 GB model on a 614 GB/s Mac</span>
+614 ÷ 17   ≈ <span class="n">36 tok/s</span>  ceiling
+real world ≈ <span class="p">60–75% of that</span> ≈ 22–27 tok/s
+
+<span class="c"># For MoE models, use the ACTIVE size, not the total size.</span>
+<span class="c"># That's why MoE models feel so quick.</span></pre></div>
+
+    <h4>Two speeds you'll notice</h4>
+    <div class="grid2">
+      <div class="card"><span class="fig">Speed 1</span><h4>Prompt processing</h4><p>How fast the model <em>reads</em> your input. Matters when you paste a long document. This one depends more on chip power.</p></div>
+      <div class="card"><span class="fig">Speed 2</span><h4>Generation</h4><p>How fast it <em>writes</em> the answer. This is the tok/s number people quote. It depends mostly on bandwidth.</p></div>
+    </div>
+
+    <h4>Bandwidth of common hardware</h4>
+    <div class="gauge">
+      <div class="gauge-row"><span class="nm">RTX 5090 (32 GB)</span><div class="bar"><i class="o" style="width:100%"></i></div><span class="gb">1,792</span></div>
+      <div class="gauge-row"><span class="nm">M5 Ultra Mac Studio</span><div class="bar"><i class="o" style="width:67%"></i></div><span class="gb">~1,200</span></div>
+      <div class="gauge-row"><span class="nm">M5 Max (top)</span><div class="bar"><i class="l" style="width:34%"></i></div><span class="gb">614</span></div>
+      <div class="gauge-row"><span class="nm">DGX Spark</span><div class="bar"><i style="width:15%"></i></div><span class="gb">273</span></div>
+      <div class="gauge-row"><span class="nm">Strix Halo</span><div class="bar"><i style="width:14%"></i></div><span class="gb">256</span></div>
+    </div>
+    <p style="font-size:14px;color:var(--muted)">GB/s, from vendor spec pages as reported October 2026.</p>
+    <p>See the trade? The RTX 5090 is the fastest, but holds only 32 GB. The DGX Spark and Strix Halo hold 128 GB, but are slower. More on this in Section 03.</p>
+  </div>
+
+  <div class="sub-panel" id="how-sub-calc">
+    <h3>Fit calculator</h3>
+    <p>Try the maths yourself. Change the numbers and see if a model fits, and roughly how fast it might run.</p>
+    <div class="calc">
+      <span class="fig">Field instrument</span>
+      <div class="calc-grid">
+        <div><label for="cParams">Total parameters (billions)</label><input id="cParams" type="number" value="27" min="0.5" step="0.5" oninput="runCalc()"></div>
+        <div><label for="cActive">Active parameters (billions)</label><input id="cActive" type="number" value="27" min="0.5" step="0.5" oninput="runCalc()"></div>
+        <div><label for="cBits">Quantization</label><select id="cBits" onchange="runCalc()"><option value="16">16-bit (F16)</option><option value="8.5">8-bit (Q8_0)</option><option value="6.6">6-bit (Q6_K)</option><option value="4.8" selected>4-bit (Q4_K_M)</option><option value="3.5">3-bit (IQ3)</option></select></div>
+        <div><label for="cCtx">Context (thousand tokens)</label><input id="cCtx" type="number" value="16" min="1" step="1" oninput="runCalc()"></div>
+        <div><label for="cMem">Your memory</label><select id="cMem" onchange="runCalc()"><option value="8|gpu">8 GB graphics card</option><option value="16|gpu">16 GB graphics card</option><option value="24|gpu">24 GB graphics card</option><option value="32|gpu">32 GB graphics card</option><option value="16|mac">16 GB Mac</option><option value="32|mac" selected>32 GB Mac</option><option value="64|mac">64 GB Mac</option><option value="128|mac">128 GB Mac / Spark / Strix</option></select></div>
+        <div><label for="cBw">Memory bandwidth (GB/s)</label><select id="cBw" onchange="runCalc()"><option value="120">~120 · basic laptop</option><option value="256">256 · Strix Halo</option><option value="273">273 · DGX Spark</option><option value="460">460 · M5 Max (lower)</option><option value="614" selected>614 · M5 Max (top)</option><option value="1008">1,008 · RTX 4090</option><option value="1792">1,792 · RTX 5090</option></select></div>
+      </div>
+      <div class="calc-out">
+        <div><div class="l">Weights</div><div class="v" id="oW">–</div></div>
+        <div><div class="l">KV cache</div><div class="v" id="oK">–</div></div>
+        <div><div class="l">Total needed</div><div class="v" id="oT">–</div></div>
+        <div><div class="l">Est. speed</div><div class="v" id="oS">–</div></div>
+      </div>
+      <div class="verdict" id="oV">–</div>
+      <p class="calc-note">Rough estimates only. KV cache size varies a lot between models; some use tricks that shrink it. Real speed is usually 50–75% of the theoretical ceiling. For a dense model, set active = total.</p>
+    </div>
+    <div class="callout tip">
+      <div class="callout-label">Try this</div>
+      <p>Set total to 26 and active to 4. That's Gemma 4 26B A4B. Notice how the speed jumps, while memory stays high. That's MoE in action.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEC 03 HARDWARE ================= -->
+<section class="tab-panel" id="tab-hardware">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <div><div class="sec-kicker">Your vehicle · Kit list</div><h2>What hardware do you need?</h2></div>
+  </div>
+  <p class="lede">You probably own a machine that can run a useful model today. The question is <strong>which</strong> model. Memory is the limit that matters most.</p>
+
+  <div class="sub-nav">
+    <button class="sub-btn active" onclick="switchSub('hardware','tiers',this)"><span class="n">3.1</span>Memory tiers</button>
+    <button class="sub-btn" onclick="switchSub('hardware','mac',this)"><span class="n">3.2</span>Mac</button>
+    <button class="sub-btn" onclick="switchSub('hardware','pc',this)"><span class="n">3.3</span>PC & graphics cards</button>
+    <button class="sub-btn" onclick="switchSub('hardware','boxes',this)"><span class="n">3.4</span>AI boxes</button>
+  </div>
+
+  <div class="sub-panel active" id="hardware-sub-tiers">
+    <h3>What fits in how much memory</h3>
+    <p>Use this as your starting map. "Memory" means VRAM on a PC graphics card, or total memory on a Mac.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Memory</th><th>Runs well</th><th>What it feels like</th></tr>
+      <tr><td>8 GB</td><td>Gemma 4 E4B · MiMo-V2.6 (tight)</td><td>Quick helper. Good for short tasks, rewrites, simple Q&amp;A.</td></tr>
+      <tr><td>16 GB</td><td>Gemma 4 12B · gpt-oss-20b · MiMo-V2.6</td><td>Solid everyday assistant. Handles most writing and summaries.</td></tr>
+      <tr><td>24 GB</td><td>Qwen3.8-27B (Q4) · Gemma 4 26B A4B · Gemma 4 31B</td><td><strong>The sweet spot.</strong> Feels close to a good cloud model for many jobs.</td></tr>
+      <tr><td>32 GB</td><td>Same as 24 GB, with longer context or higher quality</td><td>Room for long documents and coding helpers.</td></tr>
+      <tr><td>64 GB</td><td>~70B-class dense models at Q4 (~40 GB)</td><td>Strong, but slower unless bandwidth is high.</td></tr>
+      <tr><td>128 GB</td><td>gpt-oss-120b · bigger MoE models · Hy4 flash (2-bit)</td><td>Serious workstation territory.</td></tr>
+      <tr><td>512 GB</td><td>Very large MoE models at low bit-widths</td><td>Top-end Mac Studio only. Expensive.</td></tr>
+    </table></div>
+    <p style="font-size:14px;color:var(--muted)">Based on model sizes published in November 2026. New models arrive monthly, so check the model page before you download.</p>
+
+    <div class="callout warn">
+      <div class="callout-label">Leave headroom</div>
+      <p>Don't fill memory to 100%. Your computer still needs room for the browser, email and the operating system. Aim to leave at least 15–20% spare.</p>
+    </div>
+
+    <h3>No graphics card? CPU only</h3>
+    <p>Any modern computer can run small models on its main processor (CPU). It works. It's just slow, often 3–10 tok/s for small models. Fine for a test. Painful for daily use.</p>
+  </div>
+
+  <div class="sub-panel" id="hardware-sub-mac">
+    <h3>Apple Silicon Macs</h3>
+    <p>Macs with M-series chips are popular for local AI. The reason is unified memory. A MacBook with 64 GB can load models that would need an expensive graphics card on a PC.</p>
+    <div class="grid3">
+      <div class="card"><span class="fig">Entry</span><h4>16–24 GB MacBook</h4><p>Runs Gemma 4 12B or gpt-oss-20b well. A great place to learn.</p></div>
+      <div class="card"><span class="fig">Sweet spot</span><h4>32–48 GB MacBook Pro</h4><p>Comfortable with 27B–31B models. Good for real work.</p></div>
+      <div class="card dark"><span class="fig">Workstation</span><h4>Mac Studio M5 Max / Ultra</h4><p>M5 Max goes to 128 GB at up to 614 GB/s. M5 Ultra goes to 512 GB at about 1.2 TB/s. One review priced the M5 Max 128 GB at $5,099.</p></div>
+    </div>
+    <div class="callout why">
+      <div class="callout-label">Why Macs do well</div>
+      <p>Most big-memory PCs are slow at reading memory. Most fast PCs have little memory. High-end Macs have a lot of both. That combination is rare.</p>
+    </div>
+    <h4>The catch</h4>
+    <ul class="plain">
+      <li>Memory can't be upgraded later. Buy more than you think you need.</li>
+      <li>Reading long prompts is slower than on a top NVIDIA card.</li>
+      <li>Some server tools (like vLLM) are built for NVIDIA first.</li>
+    </ul>
+  </div>
+
+  <div class="sub-panel" id="hardware-sub-pc">
+    <h3>Windows and Linux PCs</h3>
+    <p>On a PC, the graphics card does the heavy lifting. <strong>NVIDIA</strong> cards are the easiest choice because almost every tool supports them through CUDA, NVIDIA's software layer. AMD cards work too, with a bit more setup.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Card VRAM</th><th>Typical models</th><th>Notes</th></tr>
+      <tr><td>8 GB</td><td>Small models (4B–9B)</td><td>Fine for learning. Context gets tight.</td></tr>
+      <tr><td>12–16 GB</td><td>Gemma 4 12B, gpt-oss-20b</td><td>Good everyday tier.</td></tr>
+      <tr><td>24 GB</td><td>27B–31B models at Q4</td><td>The classic enthusiast tier.</td></tr>
+      <tr><td>32 GB (RTX 5090)</td><td>Same, with more context</td><td>Fastest single consumer card. A 70B model at Q4 (~35 GB) does <em>not</em> fit.</td></tr>
+      <tr><td>32 GB (Radeon AI PRO R9700)</td><td>27B–35B models</td><td>One reviewer named it the best value single-developer card at $1,799.</td></tr>
+    </table></div>
+    <div class="callout tip">
+      <div class="callout-label">Check what you have</div>
+      <p>On a PC with NVIDIA, open a terminal and type <code class="i">nvidia-smi</code>. It shows your card and its VRAM. On a Mac, click the Apple menu, then <em>About This Mac</em>, and look at "Memory".</p>
+    </div>
+    <h4>Two cards?</h4>
+    <p>You can split a model across two graphics cards. LM Studio and Ollama both support this. It adds memory but not much speed. It also adds heat, noise and power draw.</p>
+  </div>
+
+  <div class="sub-panel" id="hardware-sub-boxes">
+    <h3>Dedicated AI boxes</h3>
+    <p>A new type of computer appeared in 2025–2026. Small boxes with 128 GB of unified memory, built for local AI.</p>
+    <div class="grid3">
+      <div class="card"><span class="fig">NVIDIA</span><h4>DGX Spark (GB10)</h4><p>128 GB, 273 GB/s. Full NVIDIA software. Fast at reading long prompts. Around $4,000 in mid-2026. ASUS and Dell sell versions too.</p></div>
+      <div class="card"><span class="fig">AMD</span><h4>Strix Halo (Ryzen AI Max+ 395)</h4><p>128 GB, 256 GB/s. Often about half the price of a Spark. Sold as mini PCs and in the Framework Desktop.</p></div>
+      <div class="card"><span class="fig">Apple</span><h4>Mac Studio</h4><p>Not built only for AI, but often compared. Higher bandwidth than both boxes, so it writes answers faster.</p></div>
+    </div>
+    <div class="callout analogy">
+      <div class="callout-label">On the map · Analogy</div>
+      <p>These boxes are like a cargo van. They carry a lot (128 GB) but they're not fast. An RTX 5090 is a sports car. Very quick, small boot. A Mac Studio sits in between: a fast estate car.</p>
+    </div>
+    <div class="callout warn">
+      <div class="callout-label">Before you buy anything</div>
+      <p>Start with the machine you already own. Run a small model for a few weeks. Only buy hardware once you know which jobs you'll actually do. Prices also moved a lot in 2026, so check live prices.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEC 04 TOOLS ================= -->
+<section class="tab-panel" id="tab-tools">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <div><div class="sec-kicker">Your kit · Runners</div><h2>The tools that run the models</h2></div>
+  </div>
+  <p class="lede">A runner loads the model and lets you talk to it. Two tools cover most people: <strong>Ollama</strong> if you like the terminal or want to build things, and <strong>LM Studio</strong> if you want a friendly app.</p>
+
+  <div class="sub-nav">
+    <button class="sub-btn active" onclick="switchSub('tools','ollama',this)"><span class="n">4.1</span>Ollama</button>
+    <button class="sub-btn" onclick="switchSub('tools','lms',this)"><span class="n">4.2</span>LM Studio</button>
+    <button class="sub-btn" onclick="switchSub('tools','others',this)"><span class="n">4.3</span>Other tools</button>
+    <button class="sub-btn" onclick="switchSub('tools','compare',this)"><span class="n">4.4</span>Which one?</button>
+  </div>
+
+  <div class="sub-panel active" id="tools-sub-ollama">
+    <h3>Ollama</h3>
+    <p>Ollama is the most popular local runner. It's free and open source (MIT licence). It runs quietly in the background, like a small server on your computer.</p>
+    <div class="stats">
+      <div class="stat"><div class="v">0.40</div><div class="l">Version line</div><p>v0.40.19, Nov 26 2026</p></div>
+      <div class="stat"><div class="v">11434</div><div class="l">Local port</div><p>Where its API listens</p></div>
+      <div class="stat"><div class="v">MIT</div><div class="l">Licence</div><p>Free, open source</p></div>
+      <div class="stat"><div class="v">3</div><div class="l">Platforms</div><p>macOS, Windows, Linux</p></div>
+    </div>
+
+    <h4>What it gives you</h4>
+    <ul class="plain">
+      <li><strong>One-line downloads.</strong> <code class="i">ollama pull gemma4:12b</code> fetches a model.</li>
+      <li><strong>A desktop app and a terminal tool.</strong> Chat in a window or in the command line.</li>
+      <li><strong>A local API.</strong> Your own code can talk to it, just like a cloud API.</li>
+      <li><strong>OpenAI-compatible and Anthropic-compatible endpoints.</strong> Code written for those cloud APIs can point at Ollama instead.</li>
+      <li><strong><code class="i">ollama launch</code>.</strong> Starts coding tools like Claude Code, Codex or OpenCode using a local model.</li>
+      <li><strong>Apple MLX by default</strong> on Apple Silicon Macs (since v0.40).</li>
+    </ul>
+
+    <h4>The five commands you'll use most</h4>
+    <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">ollama pull</span> gemma4:12b      <span class="c"># download a model</span>
+<span class="k">ollama run</span>  gemma4:12b      <span class="c"># chat with it in the terminal</span>
+<span class="k">ollama list</span>                 <span class="c"># show models you've downloaded</span>
+<span class="k">ollama ps</span>                   <span class="c"># show what's loaded right now, and how much memory it uses</span>
+<span class="k">ollama rm</span>   gemma4:12b      <span class="c"># delete a model to free disk space</span></pre></div>
+
+    <div class="callout warn">
+      <div class="callout-label">Two things to know</div>
+      <p><strong>1. Small default context.</strong> Ollama often uses a short context window by default, sometimes just 4K tokens. Long documents get cut off without warning. Section 06 shows the fix.</p>
+      <p><strong>2. No password.</strong> Ollama has no login. It's safe while it only listens to your own computer, which is the default. Don't open it to the internet. See Field Notes.</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="tools-sub-lms">
+    <h3>LM Studio</h3>
+    <p>LM Studio is a desktop app with a polished interface. You search for a model, click download, and chat. It's the gentlest way in.</p>
+    <div class="grid2">
+      <div class="card"><span class="fig">Strengths</span><h4>Why people like it</h4><ul class="plain"><li>Visual model browser</li><li>Warns you if a model won't fit <em>before</em> you download</li><li>Easy sliders for context and settings</li><li>Runs both llama.cpp and MLX engines</li><li>Local server on port 1234 with OpenAI-compatible and Anthropic-compatible APIs</li></ul></div>
+      <div class="card"><span class="fig">2026 additions</span><h4>Newer features</h4><ul class="plain"><li><strong>Headless mode</strong> (0.4.0): run it on a server with <code class="i">lms server start</code></li><li><strong>LM Link</strong>: use models on another of your machines, encrypted, via Tailscale</li><li><strong>Locally</strong>: an iPhone and iPad app (June 2026)</li><li>Multi-GPU loading on NVIDIA</li></ul></div>
+    </div>
+    <div class="callout why">
+      <div class="callout-label">Trade-off</div>
+      <p>LM Studio is free to download but not open source. Ollama is open source. For most learners this doesn't matter. For some companies it does.</p>
+    </div>
+    <h4>LM Studio from the terminal</h4>
+    <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">lms server start</span>        <span class="c"># start the local API on port 1234</span>
+<span class="k">lms chat</span>                <span class="c"># chat in the terminal</span>
+<span class="k">lms runtime update</span> mlx  <span class="c"># update the Mac engine</span></pre></div>
+  </div>
+
+  <div class="sub-panel" id="tools-sub-others">
+    <h3>Other tools worth knowing</h3>
+    <div class="grid2">
+      <div class="card"><span class="fig">Engine</span><h4>llama.cpp</h4><p>The C++ engine under most local tools. It created the GGUF format. It reached version 1.0 on 13 November 2026. Use it directly if you want full control.</p></div>
+      <div class="card"><span class="fig">Engine</span><h4>MLX</h4><p>Apple's machine-learning framework. Ollama and LM Studio use it on Macs. You can also use it from Python.</p></div>
+      <div class="card"><span class="fig">Chat app</span><h4>Jan</h4><p>A free, open-source chat app. Fully offline. A simple ChatGPT-style window for local models.</p></div>
+      <div class="card"><span class="fig">Chat app</span><h4>Open WebUI</h4><p>A browser-based chat screen that connects to Ollama. Adds chat history, file uploads and user accounts. Often run with Docker.</p></div>
+      <div class="card"><span class="fig">Server</span><h4>vLLM and SGLang</h4><p>Built to serve many users at once on NVIDIA GPUs. Overkill for one person. Right for a team server.</p></div>
+      <div class="card"><span class="fig">Server</span><h4>LocalAI</h4><p>A drop-in replacement for the OpenAI API. Ships as Docker images. Listens on port 8080.</p></div>
+    </div>
+    <div class="callout warn">
+      <div class="callout-label">Skip this one</div>
+      <p>GPT4All was popular in 2023–2024. It hasn't had a release since February 2025. Pick a maintained tool instead.</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="tools-sub-compare">
+    <h3>Which tool should you start with?</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Tool</th><th>Best for</th><th>Interface</th><th>Open source</th><th>API port</th></tr>
+      <tr><td>Ollama</td><td>Builders, scripts, automation</td><td>Terminal + simple app</td><td class="yes">Yes (MIT)</td><td>11434</td></tr>
+      <tr><td>LM Studio</td><td>Beginners, exploring models</td><td>Full desktop app</td><td class="no">No</td><td>1234</td></tr>
+      <tr><td>Jan</td><td>A simple offline chat window</td><td>Desktop app</td><td class="yes">Yes</td><td>–</td></tr>
+      <tr><td>Open WebUI</td><td>A shared chat screen for a team</td><td>Browser</td><td class="yes">Yes</td><td>3000 (common)</td></tr>
+      <tr><td>llama.cpp</td><td>Maximum control and tuning</td><td>Terminal</td><td class="yes">Yes (MIT)</td><td>8080</td></tr>
+      <tr><td>vLLM</td><td>Serving many users at once</td><td>Server</td><td class="yes">Yes</td><td>8000</td></tr>
+    </table></div>
+    <div class="callout tip">
+      <div class="callout-label">Our pick</div>
+      <p>Install <strong>LM Studio</strong> to browse and try models. Install <strong>Ollama</strong> when you want to build something. They run side by side happily. The rest of this guide uses Ollama, because it's easiest to script.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEC 05 MODELS ================= -->
+<section class="tab-panel" id="tab-models">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <div><div class="sec-kicker">The landmarks · Late 2026</div><h2>Which model should you run?</h2></div>
+  </div>
+  <p class="lede">New open models arrive every few weeks. Don't chase the leaderboard. Pick by <strong>memory first</strong>, then by job, then check the licence.</p>
+
+  <div class="sub-nav">
+    <button class="sub-btn active" onclick="switchSub('models','pick',this)"><span class="n">5.1</span>Pick by memory</button>
+    <button class="sub-btn" onclick="switchSub('models','families',this)"><span class="n">5.2</span>Model families</button>
+    <button class="sub-btn" onclick="switchSub('models','licence',this)"><span class="n">5.3</span>Licences</button>
+    <button class="sub-btn" onclick="switchSub('models','choose',this)"><span class="n">5.4</span>How to choose</button>
+  </div>
+
+  <div class="sub-panel active" id="models-sub-pick">
+    <h3>Starter picks, December 2026</h3>
+    <p>These are well-tested, permissively licensed models that run on normal hardware. Download sizes are for the default Ollama builds, roughly.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Model</th><th>Maker</th><th>Ollama tag</th><th>Download</th><th>Memory tier</th><th>Good at</th></tr>
+      <tr><td>Gemma 4 E4B</td><td>Google</td><td><code class="i">gemma4:e4b</code></td><td>~7–10 GB*</td><td>8 GB</td><td>Light tasks, text + image + audio input</td></tr>
+      <tr><td>MiMo-V2.6 (9B)</td><td>Xiaomi</td><td><code class="i">mimo-v2.6</code></td><td>6.6 GB</td><td>8–16 GB</td><td>A strong small all-rounder (MIT)</td></tr>
+      <tr><td>Gemma 4 12B</td><td>Google</td><td><code class="i">gemma4:12b</code></td><td>~8 GB</td><td>12–16 GB</td><td>Everyday writing, summaries, 256K context</td></tr>
+      <tr><td>gpt-oss-20b</td><td>OpenAI</td><td><code class="i">gpt-oss:20b</code></td><td>~13 GB</td><td>16 GB</td><td>Reasoning, tool use (MoE, 3.6B active)</td></tr>
+      <tr><td>Gemma 4 26B A4B</td><td>Google</td><td><code class="i">gemma4:26b</code></td><td>16–19 GB</td><td>24 GB</td><td>Fast for its size (MoE)</td></tr>
+      <tr><td>Qwen3.8-27B</td><td>Alibaba</td><td><code class="i">qwen3.8:27b</code></td><td>~18 GB</td><td>24–32 GB</td><td><strong>Best all-round pick</strong> at 24 GB. Coding, long context, images</td></tr>
+      <tr><td>Gemma 4 31B</td><td>Google</td><td><code class="i">gemma4:31b</code></td><td>19–20 GB</td><td>24–32 GB</td><td>Careful, high-quality answers</td></tr>
+      <tr><td>gpt-oss-120b</td><td>OpenAI</td><td><code class="i">gpt-oss:120b</code></td><td>~65 GB</td><td>80–128 GB</td><td>Big-machine reasoning (MoE, 5.1B active)</td></tr>
+    </table></div>
+    <p style="font-size:14px;color:var(--muted)">*Gemma 4's "E" models carry extra embedding data, so files are larger than the "effective" size suggests. Tags and sizes change; confirm on ollama.com/library.</p>
+
+    <div class="callout analogy">
+      <div class="callout-label">On the map · Analogy</div>
+      <p>Picking a model is like picking a boat for a trip. A dinghy (4B) is quick to launch and fine for the harbour. A 27B is a proper cruiser. A 120B is a ship that needs a deep port. Pick the boat for the water you'll actually sail.</p>
+    </div>
+
+    <h3>What about the giant open models?</h3>
+    <p>You'll read about Kimi K3.1 Pro, GLM-5.3, DeepSeek V4.1 Flash and Mistral Large 4. They're the strongest open-weight models. But they range from hundreds of billions to 2.8 trillion parameters. Kimi K3's weights alone would be about 1.4 TB.</p>
+    <p>For home users, these are effectively cloud models. You'd use them through a hosting service, not on your desk.</p>
+  </div>
+
+  <div class="sub-panel" id="models-sub-families">
+    <h3>The main families</h3>
+    <div class="grid2">
+      <div class="card"><span class="fig">Google</span><h4>Gemma 4</h4><p>Released March 2026, with a 12B added in June. Five sizes: E2B, E4B, 12B, 26B A4B and 31B. All read text and images. The small ones also take audio. Apache 2.0 licence.</p><p><strong>Why pick it:</strong> great range, from phones to workstations.</p></div>
+      <div class="card"><span class="fig">Alibaba</span><h4>Qwen3.5 and Qwen3.8</h4><p>Qwen3.5 (February 2026) comes in eight sizes, from 0.8B to 397B. Qwen3.8-27B (August 2026) is the standout for a single GPU. 262K context. Apache 2.0.</p><p><strong>Why pick it:</strong> strong coding and long documents.</p></div>
+      <div class="card"><span class="fig">OpenAI</span><h4>gpt-oss</h4><p>Released August 2025, in 20b and 120b sizes. Both are MoE and ship pre-quantized. Apache 2.0. Separate from the closed models behind ChatGPT.</p><p><strong>Why pick it:</strong> solid reasoning in 16 GB.</p></div>
+      <div class="card"><span class="fig">Meta</span><h4>Llama 4 and Muse</h4><p>Llama 4 Scout and Maverick (April 2025) are large MoE models. Meta's newer open models use the "Muse" name. Llama's licence has extra limits, including an EU restriction on its image features.</p></div>
+      <div class="card"><span class="fig">Mistral</span><h4>Mistral Small 4 / Large 4</h4><p>Small 4 is 119B total, 6.5B active, Apache 2.0. Despite the name, it targets servers. Large 4 is about 1 trillion parameters.</p></div>
+      <div class="card"><span class="fig">DeepSeek</span><h4>DeepSeek V4</h4><p>V4-Pro and V4.1-Flash, both MIT licensed with 1M-token context. Very capable, but server-sized. Mainly a self-hosting choice for big teams.</p></div>
+    </div>
+    <div class="callout tip">
+      <div class="callout-label">Fine-tunes and remixes</div>
+      <p>On Hugging Face you'll find thousands of versions of these models. Others have retrained them for a style or task. Start with the official release. Only try remixes once you know what you're missing.</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="models-sub-licence">
+    <h3>Licences: can you use it for work?</h3>
+    <p>Every model comes with a licence. It tells you what you're allowed to do. This matters if you use it in a business.</p>
+    <div class="grid3">
+      <div class="card"><span class="fig">Type 1</span><div class="marker" style="border-color:#4f6b3f;color:#4f6b3f">P</div><h4>Permissive</h4><p>Apache 2.0 or MIT. Use it for almost anything, including business. No user limits.</p><p><span class="tag g">Gemma 4</span><span class="tag g">Qwen3.5</span><span class="tag g">gpt-oss</span><span class="tag g">DeepSeek V4</span></p></div>
+      <div class="card"><span class="fig">Type 2</span><div class="marker l">T</div><h4>Custom, with thresholds</h4><p>Mostly open, but with conditions. Often they kick in if you sell hosted access or earn above a revenue line.</p><p><span class="tag l">GLM-5.3</span><span class="tag l">Kimi K3.1 Pro</span><span class="tag l">Mistral Large 4</span><span class="tag l">larger Qwen3.8</span></p></div>
+      <div class="card"><span class="fig">Type 3</span><div class="marker o">C</div><h4>Community + use policy</h4><p>Free to use, but with a list of rules and limits. Products with over 700 million monthly users need a separate Llama licence.</p><p><span class="tag o">Llama 4</span></p></div>
+    </div>
+    <div class="callout warn">
+      <div class="callout-label">Licences differ inside one family</div>
+      <p>GLM-5.3-Flash is MIT, but the full GLM-5.3 uses its own licence. Qwen3.8-27B is Apache 2.0, but bigger Qwen3.8 models are not. Always read the licence file on the model's own page.</p>
+    </div>
+    <p>And remember: almost none of these are fully "open source" by the Open Source Initiative's definition. They share weights, not training data. That's why this guide says "open weight".</p>
+  </div>
+
+  <div class="sub-panel" id="models-sub-choose">
+    <h3>A five-step way to choose</h3>
+    <div class="route">
+      <div class="stop"><div class="marker o">1</div><h5>Check memory</h5><p>Use the tiers table. This rules out most models.</p></div>
+      <div class="stop"><div class="marker o">2</div><h5>Name the job</h5><p>Chat? Code? Long docs? Images?</p></div>
+      <div class="stop"><div class="marker o">3</div><h5>Check licence</h5><p>Personal use is easy. Work use needs a look.</p></div>
+      <div class="stop"><div class="marker o">4</div><h5>Try two</h5><p>Download two candidates. Same prompts, side by side.</p></div>
+      <div class="stop"><div class="marker o">5</div><h5>Keep one</h5><p>Delete the loser. Disk space adds up fast.</p></div>
+    </div>
+    <h4>Build your own mini test</h4>
+    <p>Leaderboards test general skills. You care about <em>your</em> tasks. So write five real prompts from your work. Run each candidate model on them. Score the answers yourself, 1 to 5. Twenty minutes of this beats hours of reading reviews.</p>
+    <div class="callout why">
+      <div class="callout-label">Why this works</div>
+      <p>A model that tops a coding leaderboard may be weak at summarising a technical spec. Only your own tests show which one fits your work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEC 06 BUILD ================= -->
+<section class="tab-panel" id="tab-build">
+  <div class="sec-head">
+    <div class="sec-num">06</div>
+    <div><div class="sec-kicker">Making tracks · Hands on</div><h2>Build things with a local model</h2></div>
+  </div>
+  <p class="lede">Chatting is just the start. The real power is the <strong>local API</strong>. Your scripts, apps and automations can use the model, with no per-use cost and no data leaving the machine.</p>
+
+  <div class="sub-nav">
+    <button class="sub-btn active" onclick="switchSub('build','api',this)"><span class="n">6.1</span>The local API</button>
+    <button class="sub-btn" onclick="switchSub('build','custom',this)"><span class="n">6.2</span>Customise (Modelfile)</button>
+    <button class="sub-btn" onclick="switchSub('build','rag',this)"><span class="n">6.3</span>Ask your documents</button>
+    <button class="sub-btn" onclick="switchSub('build','plug',this)"><span class="n">6.4</span>Plug into tools</button>
+  </div>
+
+  <div class="sub-panel active" id="build-sub-api">
+    <h3>Your computer is now an AI server</h3>
+    <p>When Ollama runs, it opens an <strong>API</strong> at <code class="i">http://localhost:11434</code>. An API is a door that other programs can knock on. "localhost" means "this computer".</p>
+    <div class="callout analogy">
+      <div class="callout-label">On the map · Analogy</div>
+      <p>It's like having a translator sitting in the next room. Any program in the house can slide a note under the door and get a reply. Nobody outside the house can reach the door.</p>
+    </div>
+
+    <h4>Option 1 · Quick test with curl</h4>
+    <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">curl</span> http://localhost:11434/api/chat -d <span class="s">'{
+  "model": "gemma4:12b",
+  "messages": [{"role": "user", "content": "Explain a bilge pump in two sentences."}],
+  "stream": false
+}'</span></pre></div>
+
+    <h4>Option 2 · Python with the Ollama library</h4>
+    <div class="code"><div class="code-head"><span>hello_local.py</span><span class="lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="c"># Install once:  pip install ollama</span>
+<span class="k">import</span> ollama
+
+reply = ollama.chat(
+    model=<span class="s">"gemma4:12b"</span>,
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Give me 3 names for a sailing club newsletter."</span>}],
+    options={<span class="s">"temperature"</span>: <span class="n">0.7</span>, <span class="s">"num_ctx"</span>: <span class="n">8192</span>},  <span class="c"># creativity, and context size</span>
+)
+
+print(reply[<span class="s">"message"</span>][<span class="s">"content"</span>])</pre></div>
+
+    <h4>Option 3 · Reuse OpenAI-style code</h4>
+    <p>Lots of tools are written for the OpenAI API. Ollama speaks the same language. You only change the address.</p>
+    <div class="code"><div class="code-head"><span>openai_style.py</span><span class="lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="c"># pip install openai</span>
+<span class="k">from</span> openai <span class="k">import</span> OpenAI
+
+client = OpenAI(
+    base_url=<span class="s">"http://localhost:11434/v1"</span>,  <span class="c"># point at Ollama, not OpenAI</span>
+    api_key=<span class="s">"ollama"</span>,                       <span class="c"># required by the library, ignored by Ollama</span>
+)
+
+resp = client.chat.completions.create(
+    model=<span class="s">"gemma4:12b"</span>,
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"What is quantization? One sentence."</span>}],
+)
+print(resp.choices[<span class="n">0</span>].message.content)</pre></div>
+    <div class="callout tip">
+      <div class="callout-label">Same trick for LM Studio</div>
+      <p>Use <code class="i">http://localhost:1234/v1</code> instead. Everything else stays the same.</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="build-sub-custom">
+    <h3>Make your own model "flavour"</h3>
+    <p>A <strong>Modelfile</strong> is a short recipe. It takes a base model and adds your settings and instructions. Then you save it under a new name.</p>
+    <div class="code"><div class="code-head"><span>Modelfile</span><span class="lang">MODELFILE</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">FROM</span> qwen3.8:27b                   <span class="c"># the base model</span>
+
+<span class="k">PARAMETER</span> num_ctx <span class="n">16384</span>          <span class="c"># context window: 16K tokens</span>
+<span class="k">PARAMETER</span> temperature <span class="n">0.2</span>        <span class="c"># low = steady, factual answers</span>
+
+<span class="k">SYSTEM</span> <span class="s">"""
+You are a careful technical editor.
+Answer in plain English. Use short sentences.
+If you are not sure, say so. Never invent figures.
+"""</span></pre></div>
+    <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">ollama create</span> editor -f Modelfile   <span class="c"># build it</span>
+<span class="k">ollama run</span> editor                  <span class="c"># use it</span></pre></div>
+    <p>This doesn't copy the 18 GB model. It just stores your small recipe on top. You can make many flavours cheaply.</p>
+
+    <h3>Fixing the context window</h3>
+    <p>This is the number one beginner trap. Ollama often sets a small context by default. If your document is longer, the start gets cut off. The model doesn't tell you. It just answers from what's left.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Where</th><th>How to set it</th><th>Scope</th></tr>
+      <tr><td>Ollama app</td><td>Settings → context length slider</td><td>Everything in the app</td></tr>
+      <tr><td>Whole server</td><td><code class="i">OLLAMA_CONTEXT_LENGTH=16384 ollama serve</code></td><td>Every request without its own setting</td></tr>
+      <tr><td>Chat session</td><td><code class="i">/set parameter num_ctx 16384</code></td><td>That session only</td></tr>
+      <tr><td>Modelfile</td><td><code class="i">PARAMETER num_ctx 16384</code></td><td>That custom model</td></tr>
+      <tr><td>API call</td><td><code class="i">"options": {"num_ctx": 16384}</code></td><td>That one request (wins over others)</td></tr>
+    </table></div>
+    <div class="callout warn">
+      <div class="callout-label">Bigger isn't free</div>
+      <p>More context means more memory. Don't set it to the model's maximum just because you can. Pick what your documents need. Then run <code class="i">ollama ps</code> and check the model is still 100% on the GPU.</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="build-sub-rag">
+    <h3>Ask questions about your own documents</h3>
+    <p>A model doesn't know your files. And you can't paste a 400-page archive into it. The fix is called <strong>RAG</strong>: Retrieval-Augmented Generation. It's a fancy name for "look it up first, then answer".</p>
+    <div class="callout analogy">
+      <div class="callout-label">On the map · Analogy</div>
+      <p>RAG is an open-book exam. Before answering, the model gets the three most relevant pages from your files. It answers from those pages, not from memory.</p>
+    </div>
+    <div class="route">
+      <div class="stop"><div class="marker l">1</div><h5>Chunk</h5><p>Cut documents into short pieces.</p></div>
+      <div class="stop"><div class="marker l">2</div><h5>Embed</h5><p>Turn each piece into numbers that capture its meaning.</p></div>
+      <div class="stop"><div class="marker l">3</div><h5>Search</h5><p>Turn the question into numbers. Find the closest pieces.</p></div>
+      <div class="stop"><div class="marker l">4</div><h5>Answer</h5><p>Give those pieces to the model with the question.</p></div>
+    </div>
+    <p>An <strong>embedding model</strong> does step 2. It's a small, separate model. Ollama runs these too, like <code class="i">nomic-embed-text</code>. Everything stays local.</p>
+    <p>The A–Z example builds a full working version of this. See step K.</p>
+    <div class="callout tip">
+      <div class="callout-label">Go deeper</div>
+      <p>The series' <em>RAG Deep Dive</em> guide covers chunking, vector databases and re-ranking in detail. Everything there works with local models too.</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="build-sub-plug">
+    <h3>Plug a local model into tools you already use</h3>
+    <div class="grid2">
+      <div class="card"><span class="fig">Coding</span><h4>Claude Code, Codex, OpenCode</h4><p>Ollama can start these with a local model in one command:</p><p><code class="i">ollama launch claude --model qwen3.8</code></p><p>Expect it to be slower and less capable than the cloud models those tools are built around.</p></div>
+      <div class="card"><span class="fig">Editor</span><h4>VS Code (Continue and others)</h4><p>Several VS Code extensions let you pick Ollama as the model provider. Good for private code completion.</p></div>
+      <div class="card"><span class="fig">Automation</span><h4>n8n</h4><p>n8n has an Ollama node. Self-host both and you get private AI workflows end to end. See the n8n guide.</p></div>
+      <div class="card"><span class="fig">Notes</span><h4>Obsidian</h4><p>Plugins like Smart Connections and Copilot can use Ollama. Your notes stay on your disk. See the Obsidian guide.</p></div>
+    </div>
+    <div class="callout why">
+      <div class="callout-label">Why this works</div>
+      <p>Most tools speak the OpenAI or Anthropic API format. Ollama and LM Studio speak both. So "use a local model" is often just one setting: change the base URL to localhost.</p>
+    </div>
+    <div class="callout warn">
+      <div class="callout-label">Agents need bigger models</div>
+      <p>Agent tools ask the model to plan, call tools and fix its own mistakes over many steps. Small models lose the thread. For agent work, start at 27B and give it a big context window.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEC 07 A–Z ================= -->
+<section class="tab-panel" id="tab-az">
+  <div class="sec-head">
+    <div class="sec-num">07</div>
+    <div><div class="sec-kicker">Full route · A to N</div><h2>Project Lantern</h2></div>
+  </div>
+  <p class="lede">A complete build, start to finish. Follow each waypoint in order. Click a step to open it.</p>
+
+  <div class="grid2">
+    <div class="card dark"><span class="fig">The brief</span><h4>Who and what</h4><p><strong>Ines Varga</strong> is the document controller at <strong>Northwake Marine</strong>, a small yacht yard. Every week she reviews 30–40 survey and inspection reports. Many are under client NDAs.</p><p>She wants an assistant that summarises reports and answers questions like "Which hulls flagged osmosis last year?". Rule one: no file may leave the yard.</p></div>
+    <div class="card"><span class="fig">The kit</span><h4>What she has</h4><ul class="plain"><li>A MacBook Pro with 48 GB of memory</li><li>A folder of reports, saved as text files</li><li>Python 3 installed</li><li>Patchy wifi in the workshop</li></ul><p><strong>Goal:</strong> private summaries plus a "chat with the archive" tool, in one afternoon.</p></div>
+  </div>
+
+  <div class="trail">
+
+    <div class="az-item">
+      <div class="az-letter">A</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint A · Plan</small>Decide if local is the right call</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>Ines starts with the "why". She lists her needs against Section 01.</p>
+        <ul class="plain"><li><strong>Privacy:</strong> NDAs mean no cloud uploads. Local wins.</li><li><strong>Offline:</strong> the workshop wifi drops. Local wins.</li><li><strong>Volume:</strong> 40 reports a week, every week. Local is free per use.</li><li><strong>Difficulty:</strong> summaries and look-ups. A mid-size model can handle it.</li></ul>
+        <div class="callout why"><div class="callout-label">Why this step</div><p>If her job needed deep multi-step reasoning, local might disappoint. Checking first avoids building the wrong thing.</p></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">B</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint B · Survey</small>Check the hardware</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>Apple menu → About This Mac. Memory: <strong>48 GB</strong>. Using the Mac rule from Section 02, about 32–36 GB is usable for a model.</p>
+        <p>The tiers table says that's enough for 27B–31B models with room for long context. That's her target. But she'll start smaller to learn the ropes.</p>
+        <div class="callout tip"><div class="callout-label">Tip</div><p>She also checks free disk space. Two or three models can easily take 40 GB.</p></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">C</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint C · Install</small>Install Ollama</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>She downloads the Mac app from <strong>ollama.com</strong> and drags it into Applications. When it opens, a small icon appears in the menu bar. That means the server is running.</p>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">ollama</span> --version              <span class="c"># check it installed</span>
+<span class="k">curl</span> http://localhost:11434     <span class="c"># should reply: "Ollama is running"</span>
+
+<span class="c"># On Linux, the install is one line instead:</span>
+<span class="c"># curl -fsSL https://ollama.com/install.sh | sh</span></pre></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">D</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint D · First contact</small>Pull a model and chat</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>She starts with Gemma 4 12B. It's about 8 GB, so it downloads fast and leaves lots of room.</p>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">ollama pull</span> gemma4:12b
+<span class="k">ollama run</span> gemma4:12b
+<span class="p">>>></span> Summarise this in 3 bullets: <span class="s">"Hull 214. Moisture readings elevated
+    below waterline, port side, frames 6-9. Gelcoat blistering observed..."</span></pre></div>
+        <p>The answer appears in a few seconds. She tries five more real report snippets. The summaries are good. One misses a frame number.</p>
+        <div class="callout warn"><div class="callout-label">Lesson</div><p>Small models drop details. Note it now, so you can test bigger models against it later.</p></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">E</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint E · Measure</small>Check the speed</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>The <code class="i">--verbose</code> flag prints timing after each answer.</p>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">ollama run</span> gemma4:12b --verbose
+
+<span class="c"># After each reply you'll see lines like (example values):</span>
+<span class="c"># prompt eval rate:   210.4 tokens/s   ← reading speed</span>
+<span class="c"># eval rate:           31.8 tokens/s   ← writing speed</span></pre></div>
+        <p>About 30 tok/s feels instant. A 300-word summary takes around 13 seconds. Fine for her use.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">F</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint F · Compare</small>Try a bigger model</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>Now she tries Qwen3.8-27B. It's about 18 GB. She runs the same five snippets.</p>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">ollama pull</span> qwen3.8:27b
+<span class="k">ollama run</span> qwen3.8:27b --verbose
+
+<span class="c"># In a second terminal window, while it's loaded:</span>
+<span class="k">ollama ps</span>
+<span class="c"># NAME          SIZE     PROCESSOR    CONTEXT   (example)</span>
+<span class="c"># qwen3.8:27b   20 GB    100% GPU     4096</span></pre></div>
+        <p>It caught every frame number. It's slower, at roughly half the speed. <strong>100% GPU</strong> means it fits fully in fast memory. Good.</p>
+        <p>She scores both models out of 5 on her test set. Gemma 12B: 3.8. Qwen 27B: 4.6. She picks Qwen for the real work.</p>
+        <div class="callout why"><div class="callout-label">Spot the problem</div><p>Look at <code class="i">CONTEXT 4096</code>. That's only about 3,000 words. Her longest reports are 9,000 words. Step G fixes this.</p></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">G</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint G · Calibrate</small>Raise the context window</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>9,000 words is about 12,000 tokens. Plus room for instructions and the answer, she picks <strong>16,384</strong> tokens.</p>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">ollama run</span> qwen3.8:27b
+<span class="p">>>></span> /set parameter num_ctx 16384
+<span class="c"># Paste the longest report. Ask about something on its first page.</span></pre></div>
+        <p>It now answers questions about page one correctly. Before, it couldn't see page one at all. She runs <code class="i">ollama ps</code> again. Still 100% GPU. Memory went up by a few GB, as expected.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">H</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint H · Brand it</small>Create "Lantern" with a Modelfile</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>She doesn't want to set the context every time. So she bakes it in, with a job description.</p>
+        <div class="code"><div class="code-head"><span>Modelfile</span><span class="lang">MODELFILE</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">FROM</span> qwen3.8:27b
+<span class="k">PARAMETER</span> num_ctx <span class="n">16384</span>
+<span class="k">PARAMETER</span> temperature <span class="n">0.2</span>
+
+<span class="k">SYSTEM</span> <span class="s">"""
+You are Lantern, the report assistant for Northwake Marine.
+You read yacht survey and inspection reports.
+Rules:
+- Use short, plain sentences.
+- Always keep hull numbers, frame numbers and measurements exactly as written.
+- If the report does not say something, answer "Not stated in the report."
+- Never guess a figure.
+"""</span></pre></div>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">ollama create</span> lantern -f Modelfile
+<span class="k">ollama run</span> lantern</pre></div>
+        <div class="callout why"><div class="callout-label">Why temperature 0.2</div><p>Temperature controls randomness. For facts and figures, low is safer. For creative writing, you'd raise it to 0.7 or more.</p></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">I</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint I · Connect</small>Call Lantern from Python</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>Chatting by hand doesn't scale to 40 reports. So she connects from code.</p>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">mkdir</span> lantern &amp;&amp; <span class="k">cd</span> lantern
+<span class="k">python3</span> -m venv .venv &amp;&amp; <span class="k">source</span> .venv/bin/activate   <span class="c"># a private Python sandbox</span>
+<span class="k">pip install</span> ollama</pre></div>
+        <div class="code"><div class="code-head"><span>test_lantern.py</span><span class="lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">import</span> ollama
+
+r = ollama.chat(
+    model=<span class="s">"lantern"</span>,  <span class="c"># our custom model from step H</span>
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Say hello and state your job in one line."</span>}],
+)
+print(r[<span class="s">"message"</span>][<span class="s">"content"</span>])</pre></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">J</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint J · Automate</small>Summarise a whole folder</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>Now the real job. Read every report in <code class="i">reports/</code>, summarise each one, and save a spreadsheet.</p>
+        <div class="code"><div class="code-head"><span>summarise_all.py</span><span class="lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">import</span> csv, json, pathlib, ollama
+
+PROMPT = <span class="s">"""Read this survey report. Reply ONLY with JSON, using these keys:
+"hull": hull number,
+"date": inspection date,
+"issues": list of short issue descriptions,
+"severity": "low", "medium" or "high",
+"summary": two plain sentences.
+
+REPORT:
+"""</span>
+
+rows = []
+<span class="k">for</span> path <span class="k">in</span> sorted(pathlib.Path(<span class="s">"reports"</span>).glob(<span class="s">"*.txt"</span>)):
+    text = path.read_text(encoding=<span class="s">"utf-8"</span>)
+    r = ollama.chat(
+        model=<span class="s">"lantern"</span>,
+        messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: PROMPT + text}],
+        format=<span class="s">"json"</span>,            <span class="c"># ask Ollama to force valid JSON</span>
+    )
+    <span class="k">try</span>:
+        data = json.loads(r[<span class="s">"message"</span>][<span class="s">"content"</span>])
+    <span class="k">except</span> json.JSONDecodeError:
+        data = {<span class="s">"summary"</span>: <span class="s">"PARSE ERROR - check by hand"</span>}
+    data[<span class="s">"file"</span>] = path.name
+    data[<span class="s">"issues"</span>] = <span class="s">"; "</span>.join(data.get(<span class="s">"issues"</span>, []))
+    rows.append(data)
+    print(<span class="s">f"done: </span>{path.name}<span class="s">"</span>)
+
+<span class="k">with</span> open(<span class="s">"summaries.csv"</span>, <span class="s">"w"</span>, newline=<span class="s">""</span>, encoding=<span class="s">"utf-8"</span>) <span class="k">as</span> f:
+    cols = [<span class="s">"file"</span>, <span class="s">"hull"</span>, <span class="s">"date"</span>, <span class="s">"severity"</span>, <span class="s">"issues"</span>, <span class="s">"summary"</span>]
+    w = csv.DictWriter(f, fieldnames=cols, extrasaction=<span class="s">"ignore"</span>)
+    w.writeheader()
+    w.writerows(rows)</pre></div>
+        <p>38 reports take about 25 minutes. She makes a coffee. The CSV opens in Excel. Cost: zero. Data sent out: zero.</p>
+        <div class="callout warn"><div class="callout-label">Human in the loop</div><p>She spot-checks five summaries against the originals. Two "medium" ratings feel like "high" to her. She adds a line to the Modelfile describing what "high" means at Northwake. Models follow clear definitions better than vague words.</p></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">K</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint K · Index</small>Build a searchable archive (embeddings)</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>Next: "chat with the archive". First she turns every report into searchable chunks, using a small local embedding model.</p>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">ollama pull</span> nomic-embed-text   <span class="c"># small embedding model, well under 1 GB</span></pre></div>
+        <div class="code"><div class="code-head"><span>build_index.py</span><span class="lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">import</span> json, pathlib, ollama
+
+<span class="k">def</span> <span class="p">chunk</span>(text, size=<span class="n">1200</span>):
+    <span class="c"># Split on blank lines, then group paragraphs into ~1,200-character chunks</span>
+    parts, buf = [], <span class="s">""</span>
+    <span class="k">for</span> para <span class="k">in</span> text.split(<span class="s">"\n\n"</span>):
+        <span class="k">if</span> len(buf) + len(para) > size <span class="k">and</span> buf:
+            parts.append(buf.strip()); buf = <span class="s">""</span>
+        buf += para + <span class="s">"\n\n"</span>
+    <span class="k">if</span> buf.strip(): parts.append(buf.strip())
+    <span class="k">return</span> parts
+
+index = []
+<span class="k">for</span> path <span class="k">in</span> sorted(pathlib.Path(<span class="s">"reports"</span>).glob(<span class="s">"*.txt"</span>)):
+    pieces = chunk(path.read_text(encoding=<span class="s">"utf-8"</span>))
+    vecs = ollama.embed(model=<span class="s">"nomic-embed-text"</span>, input=pieces)[<span class="s">"embeddings"</span>]
+    <span class="k">for</span> text, vec <span class="k">in</span> zip(pieces, vecs):
+        index.append({<span class="s">"file"</span>: path.name, <span class="s">"text"</span>: text, <span class="s">"vec"</span>: vec})
+
+pathlib.Path(<span class="s">"index.json"</span>).write_text(json.dumps(index))
+print(<span class="s">f"Indexed </span>{len(index)}<span class="s"> chunks"</span>)</pre></div>
+        <p>Result: 612 chunks in a single JSON file. For a few thousand chunks, a plain file is fine. For much more, she'd use a vector database.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">L</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint L · Ask</small>Answer questions with sources</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <div class="code"><div class="code-head"><span>ask.py</span><span class="lang">PYTHON</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="k">import</span> json, math, sys, ollama
+
+index = json.load(open(<span class="s">"index.json"</span>))
+
+<span class="k">def</span> <span class="p">cosine</span>(a, b):
+    <span class="c"># How similar two meaning-vectors are: 1.0 = same direction</span>
+    dot = sum(x*y <span class="k">for</span> x, y <span class="k">in</span> zip(a, b))
+    <span class="k">return</span> dot / (math.sqrt(sum(x*x <span class="k">for</span> x <span class="k">in</span> a)) * math.sqrt(sum(y*y <span class="k">for</span> y <span class="k">in</span> b)))
+
+question = <span class="s">" "</span>.join(sys.argv[<span class="n">1</span>:])
+qvec = ollama.embed(model=<span class="s">"nomic-embed-text"</span>, input=question)[<span class="s">"embeddings"</span>][<span class="n">0</span>]
+
+<span class="c"># Find the 4 most relevant chunks</span>
+top = sorted(index, key=<span class="k">lambda</span> c: cosine(qvec, c[<span class="s">"vec"</span>]), reverse=<span class="k">True</span>)[:<span class="n">4</span>]
+context = <span class="s">"\n\n"</span>.join(<span class="s">f"[</span>{c[<span class="s">'file'</span>]}<span class="s">]\n</span>{c[<span class="s">'text'</span>]}<span class="s">"</span> <span class="k">for</span> c <span class="k">in</span> top)
+
+r = ollama.chat(model=<span class="s">"lantern"</span>, messages=[{
+    <span class="s">"role"</span>: <span class="s">"user"</span>,
+    <span class="s">"content"</span>: <span class="s">f"Answer using ONLY these excerpts. Name the file for each fact.\n\n</span>{context}<span class="s">\n\nQuestion: </span>{question}<span class="s">"</span>,
+}])
+print(r[<span class="s">"message"</span>][<span class="s">"content"</span>])</pre></div>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span></div><pre><span class="k">python</span> ask.py Which hulls showed osmosis blistering in 2026?
+<span class="c"># Hull 214 (report_2026-03-11_h214.txt): blistering, frames 6-9, port side.</span>
+<span class="c"># Hull 187 (report_2026-07-02_h187.txt): minor blistering near the keel.</span></pre></div>
+        <div class="callout why"><div class="callout-label">Why name the file</div><p>Sources let Ines check every claim in seconds. A local model can still be wrong. Sources make it easy to catch.</p></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">M</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint M · Share</small>Add a chat screen for the office</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>Her colleague Tom doesn't use the terminal. She sets up Open WebUI, a browser chat screen that talks to Ollama. It needs Docker Desktop installed.</p>
+        <div class="code"><div class="code-head"><span>terminal</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="c"># 127.0.0.1:3000  → only this Mac can open the chat screen</span>
+<span class="c"># --add-host      → lets the container reach Ollama on the Mac</span>
+<span class="c"># -v open-webui   → keeps chats and settings after restarts</span>
+<span class="k">docker run</span> -d \
+  -p <span class="s">127.0.0.1:3000:8080</span> \
+  --add-host=host.docker.internal:host-gateway \
+  -v open-webui:/app/backend/data \
+  --name open-webui \
+  ghcr.io/open-webui/open-webui:main</pre></div>
+        <p>She opens <code class="i">http://localhost:3000</code>, creates an admin account, and picks "lantern" from the model list.</p>
+        <div class="callout warn"><div class="callout-label">Note the 127.0.0.1</div><p>Without it, Docker opens the port to the whole network, even past some firewalls. If Tom needs access from his own laptop, the safer route is a private network like Tailscale, not an open port.</p></div>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-letter">N</div>
+      <div class="az-head" onclick="toggleAZ(this)"><div class="az-title"><small>Waypoint N · Secure &amp; review</small>Lock it down, then judge the result</div><span class="az-toggle">+</span></div>
+      <div class="az-body">
+        <p>Last waypoint. A quick safety check, then an honest review.</p>
+        <h4>Safety checklist</h4>
+        <ul class="plain"><li>Ollama still listens only on 127.0.0.1 (she never set <code class="i">OLLAMA_HOST</code>).</li><li>Cloud models are off: she adds <code class="i">OLLAMA_NO_CLOUD=1</code>.</li><li>Ollama auto-updates via the app. She checks the version monthly.</li><li>Reports stay in her existing, backed-up folder.</li></ul>
+        <h4>The honest review, after one month</h4>
+        <div class="tbl-wrap"><table>
+          <tr><th>What</th><th>Result</th></tr>
+          <tr><td>Weekly summaries</td><td class="yes">Saves her about 3 hours a week</td></tr>
+          <tr><td>Archive questions</td><td>Good for "which / when / where". Weaker on "why" across many reports.</td></tr>
+          <tr><td>Tables in reports</td><td class="no">Sometimes misreads them. She now checks any numbers from tables.</td></tr>
+          <tr><td>Speed</td><td>Fine for batch work. A bit slow for live chat with long reports.</td></tr>
+          <tr><td>Data sent outside</td><td class="yes">None</td></tr>
+        </table></div>
+        <div class="callout tip"><div class="callout-label">What she'd do next</div><p>Convert PDF reports to text automatically. Re-run the index each Friday. And re-test with a newer model every few months, using the same five-prompt test from step F.</p></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= SEC 08 FIELD NOTES ================= -->
+<section class="tab-panel" id="tab-notes">
+  <div class="sec-head">
+    <div class="sec-num">08</div>
+    <div><div class="sec-kicker">Field notes · Keep handy</div><h2>Cheat sheet, safety and limits</h2></div>
+  </div>
+  <p class="lede">The quick-reference page. Commands, security rules, common mistakes, and the honest maths on cost.</p>
+
+  <div class="sub-nav">
+    <button class="sub-btn active" onclick="switchSub('notes','cheat',this)"><span class="n">8.1</span>Cheat sheet</button>
+    <button class="sub-btn" onclick="switchSub('notes','security',this)"><span class="n">8.2</span>Security</button>
+    <button class="sub-btn" onclick="switchSub('notes','mistakes',this)"><span class="n">8.3</span>Mistakes &amp; limits</button>
+    <button class="sub-btn" onclick="switchSub('notes','cost',this)"><span class="n">8.4</span>Cost maths</button>
+  </div>
+
+  <div class="sub-panel active" id="notes-sub-cheat">
+    <h3>Ollama cheat sheet</h3>
+    <div class="code"><div class="code-head"><span>ollama-cheatsheet</span><span class="lang">SHELL</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div><pre><span class="c"># --- Models ---</span>
+<span class="k">ollama pull</span> qwen3.8:27b          <span class="c"># download</span>
+<span class="k">ollama list</span>                      <span class="c"># what's on disk</span>
+<span class="k">ollama rm</span> qwen3.8:27b            <span class="c"># delete</span>
+<span class="k">ollama show</span> qwen3.8:27b          <span class="c"># details: size, context, licence</span>
+
+<span class="c"># --- Running ---</span>
+<span class="k">ollama run</span> qwen3.8:27b --verbose <span class="c"># chat + speed stats</span>
+<span class="k">ollama ps</span>                        <span class="c"># loaded models, memory, GPU %, context</span>
+<span class="k">ollama stop</span> qwen3.8:27b          <span class="c"># unload from memory</span>
+
+<span class="c"># --- Inside a chat ---</span>
+/set parameter num_ctx <span class="n">16384</span>     <span class="c"># bigger context</span>
+/set parameter temperature <span class="n">0.2</span>  <span class="c"># steadier answers</span>
+/bye                             <span class="c"># quit</span>
+
+<span class="c"># --- Custom models ---</span>
+<span class="k">ollama create</span> mymodel -f Modelfile
+
+<span class="c"># --- Server settings (environment variables) ---</span>
+OLLAMA_CONTEXT_LENGTH=<span class="n">16384</span>      <span class="c"># default context for all requests</span>
+OLLAMA_NO_CLOUD=<span class="n">1</span>                <span class="c"># block cloud models</span>
+OLLAMA_HOST=127.0.0.1:11434      <span class="c"># the safe default. Don't change to 0.0.0.0 casually</span></pre></div>
+
+    <h3>Key numbers to remember</h3>
+    <div class="stats">
+      <div class="stat"><div class="v">0.6</div><div class="l">GB per billion</div><p>Rough memory need at 4-bit, with cache</p></div>
+      <div class="stat"><div class="v">Q4_K_M</div><div class="l">Default quant</div><p>Best size-to-quality start</p></div>
+      <div class="stat"><div class="v">24 GB</div><div class="l">Sweet spot</div><p>Runs strong 27B–31B models</p></div>
+      <div class="stat"><div class="v">~30</div><div class="l">tok/s</div><p>Feels instant to read</p></div>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="notes-sub-security">
+    <h3>Security: "local" only if you keep it local</h3>
+    <p>Ollama has <strong>no login and no password</strong>. That's fine while it only listens to your own computer. By default, it does exactly that: address 127.0.0.1, port 11434.</p>
+    <p>Problems start when people open it to the network. Usually that's by setting <code class="i">OLLAMA_HOST=0.0.0.0</code>, or by running it in Docker with an open port.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="v">175K</div><div class="l">Exposed hosts</div><p>Ollama servers open to the internet (SentinelOne/Censys, Jan 2026)</p></div>
+      <div class="stat"><div class="v">9.1</div><div class="l">CVSS score</div><p>"Bleeding Llama" memory-leak bug, fixed in v0.17.1</p></div>
+      <div class="stat"><div class="v">54.8%</div><div class="l">Already touched</div><p>Exposed servers showing signs of strangers' use (Rapid7 sample)</p></div>
+      <div class="stat"><div class="v">0</div><div class="l">Built-in auth</div><p>Ollama ships with no login</p></div>
+    </div>
+
+    <h4>The rules</h4>
+    <ol class="plain">
+      <li><strong>Keep the default.</strong> Leave Ollama on 127.0.0.1 unless you have a clear reason.</li>
+      <li><strong>Need remote access?</strong> Use a private network (Tailscale, a VPN). Or put a proxy with a password in front. Never a bare open port.</li>
+      <li><strong>Docker:</strong> publish ports as <code class="i">127.0.0.1:PORT:PORT</code>. Docker can bypass firewalls like UFW.</li>
+      <li><strong>Update.</strong> Old versions have known bugs. The app updates itself; servers need you to do it.</li>
+      <li><strong>Download from trusted sources.</strong> Use the official Ollama library or the maker's Hugging Face page.</li>
+      <li><strong>Block cloud models</strong> with <code class="i">OLLAMA_NO_CLOUD=1</code> if privacy is your goal.</li>
+    </ol>
+    <div class="callout warn">
+      <div class="callout-label">Why attackers want your server</div>
+      <p>An open AI server is free computing power. Criminals scan for them, then resell access or use them for spam and scams. Your electricity, their profit. This is called "LLMjacking".</p>
+    </div>
+  </div>
+
+  <div class="sub-panel" id="notes-sub-mistakes">
+    <h3>Common mistakes</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+      <tr><td>Ignoring the context window</td><td>Long documents get silently cut. Answers miss the start.</td><td>Set <code class="i">num_ctx</code> to fit your documents.</td></tr>
+      <tr><td>Model too big for memory</td><td>Crawls at 1–2 tok/s, or won't load.</td><td>Check <code class="i">ollama ps</code>. Aim for 100% GPU. Go smaller or lower quant.</td></tr>
+      <tr><td>Trusting leaderboards alone</td><td>"Best" model is mediocre at your task.</td><td>Run your own five-prompt test.</td></tr>
+      <tr><td>Using a tiny model for agents</td><td>Loops, broken tool calls, lost tasks.</td><td>27B+ and a big context for agent work.</td></tr>
+      <tr><td>Opening port 11434</td><td>Strangers use your machine.</td><td>Keep 127.0.0.1. Use Tailscale or a VPN.</td></tr>
+      <tr><td>Hoarding models</td><td>Disk fills up fast.</td><td><code class="i">ollama rm</code> anything you haven't used in a month.</td></tr>
+      <tr><td>Picking a <code class="i">:cloud</code> model by accident</td><td>Your text leaves the machine.</td><td><code class="i">OLLAMA_NO_CLOUD=1</code></td></tr>
+    </table></div>
+
+    <h3>Honest limitations</h3>
+    <ul class="plain">
+      <li><strong>Quality gap.</strong> Home-sized models trail the best cloud models, especially on hard reasoning.</li>
+      <li><strong>No live knowledge.</strong> A model only knows its training data unless you add search or RAG.</li>
+      <li><strong>You are the IT team.</strong> Updates, storage, security and backups are on you.</li>
+      <li><strong>Hardware ages.</strong> Models grow. Today's sweet-spot machine may feel small in two years.</li>
+      <li><strong>Confident mistakes.</strong> Like all LLMs, local models can state wrong facts calmly. Keep a human check on anything important.</li>
+      <li><strong>Fast-moving field.</strong> Model names in this guide will be replaced within months. The concepts won't.</li>
+    </ul>
+  </div>
+
+  <div class="sub-panel" id="notes-sub-cost">
+    <h3>Does local actually save money?</h3>
+    <p>Sometimes. Let's do Ines's maths honestly. These cloud prices are <em>example</em> figures to show the method. Plug in real prices for the model you'd use.</p>
+    <div class="code"><div class="code-head"><span>cost-check.txt</span><span class="lang">MATHS</span></div><pre><span class="c"># Ines's workload</span>
+40 reports/week × 12,000 tokens (worst case) = <span class="n">480,000</span> tokens in per week
+× 52 weeks                              ≈ <span class="n">25 million</span> tokens a year
++ answers (~1,000 tokens each)          ≈ <span class="n">2 million</span> tokens out a year
+
+<span class="c"># Example cloud price: $3 per million in, $15 per million out</span>
+(25 × $3) + (2 × $15)                   ≈ <span class="p">$105 a year</span>
+
+<span class="c"># Local: she already owned the Mac</span>
+Extra cost                              ≈ <span class="p">a little electricity</span></pre></div>
+    <div class="callout why">
+      <div class="callout-label">The honest conclusion</div>
+      <p>For Ines, local saves about $100 a year. That's not the reason she did it. Privacy and offline use were. If she'd bought a $5,000 machine just for this, cloud would be far cheaper.</p>
+    </div>
+    <h4>When local wins on cost</h4>
+    <ul class="plain">
+      <li>Very high volume: millions of calls, like tagging every email or log line.</li>
+      <li>You already own capable hardware.</li>
+      <li>Many people share one machine.</li>
+    </ul>
+    <h4>When cloud wins on cost</h4>
+    <ul class="plain">
+      <li>Light or occasional use.</li>
+      <li>You'd need to buy new hardware.</li>
+      <li>You need top-tier quality, so a small model costs you rework time.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <b>The Off-Grid Atlas</b> · AI Learning Series · Guide 27 · A Local LLM Field Guide<br>
+  Sources: docs.ollama.com (FAQ, context length), Ollama release notes (v0.40.x, Nov 2026), lmstudio.ai changelog (0.4.x), model cards and 2026 model round-ups (Gemma 4, Qwen3.5/3.8, gpt-oss, DeepSeek V4, Llama 4), vendor hardware specs (Apple, NVIDIA, AMD), security research from SentinelOne/Censys, Cyera, Rapid7, Cisco Talos and SANS.<br>
+  Checked December 2026 · Models, versions and prices change fast — verify before you buy or build.
+</footer>
+
+<script>
+function switchTab(id, btn){
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top: document.querySelector('.masthead').offsetHeight, behavior:'smooth'});
+}
+function switchSub(group, id, btn){
+  document.querySelectorAll('#tab-' + group + ' .sub-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(group + '-sub-' + id).classList.add('active');
+  btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleAZ(head){
+  head.parentElement.classList.toggle('open');
+}
+function copyCode(btn){
+  const pre = btn.closest('.code').querySelector('pre');
+  const text = pre.innerText;
+  const done = () => { btn.textContent = 'copied'; setTimeout(() => btn.textContent = 'copy', 1400); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else { fallbackCopy(text, done); }
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch(e) {}
+  ta.remove();
+}
+function fmt(n){ return n < 10 ? n.toFixed(1) : Math.round(n).toString(); }
+function runCalc(){
+  const total = parseFloat(document.getElementById('cParams').value) || 0;
+  let active = parseFloat(document.getElementById('cActive').value) || total;
+  if (active > total) active = total;
+  const bits = parseFloat(document.getElementById('cBits').value);
+  const ctx = parseFloat(document.getElementById('cCtx').value) || 0;
+  const [memStr, kind] = document.getElementById('cMem').value.split('|');
+  const mem = parseFloat(memStr);
+  const bw = parseFloat(document.getElementById('cBw').value);
+
+  const weights = total * bits / 8;
+  // Rough KV cache: ~0.01 GB per billion ACTIVE-ish params per 1K tokens, scaled from typical dense models
+  const kv = Math.max(active, total * 0.25) * 0.01 * ctx;
+  const runtime = 1;
+  const need = weights + kv + runtime;
+  const usable = kind === 'mac' ? mem * 0.72 : mem;
+  const activeGB = active * bits / 8;
+  const ceiling = bw / Math.max(activeGB, 0.1);
+  const real = ceiling * (active < total ? 0.5 : 0.65); // MoE models lose a bit more to overhead
+
+  document.getElementById('oW').textContent = fmt(weights) + ' GB';
+  document.getElementById('oK').textContent = fmt(kv) + ' GB';
+  document.getElementById('oT').textContent = fmt(need) + ' GB';
+  document.getElementById('oS').textContent = '~' + fmt(real) + ' t/s';
+
+  const v = document.getElementById('oV');
+  const pct = need / usable;
+  if (pct <= 0.85) { v.className = 'verdict ok'; v.textContent = 'Fits comfortably. About ' + fmt(usable) + ' GB usable, ' + fmt(usable - need) + ' GB spare.'; }
+  else if (pct <= 1) { v.className = 'verdict'; v.textContent = 'Tight fit. It should load, but close other apps or lower the context.'; }
+  else { v.className = 'verdict bad'; v.textContent = 'Won\'t fit in fast memory (needs ' + fmt(need) + ' GB, about ' + fmt(usable) + ' GB usable). Try a smaller model, a lower quant, or less context.'; }
+}
+runCalc();
+</script>
+</body>
+</html>
